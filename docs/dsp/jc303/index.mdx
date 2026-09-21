@@ -35,12 +35,7 @@ Unlock the iconic sound of Roland's TB-303 with JC-303, a **faithful emulation o
 
 ## Download
 
-| Platform | Architecture | Link |
-|----------|-------------|------|
-| **Windows** | Intel x64 | [jc303-windows_x64-plugins.zip](https://github.com/midilab/jc303/releases/download/v0.12.3/jc303-0.12.3-windows_x64-plugins.zip) |
-| **macOS** | Universal (Intel + ARM) | [jc303-macos_universal-plugins.zip](https://github.com/midilab/jc303/releases/download/v0.12.3/jc303-0.12.3-macos_universal-plugins.zip) |
-| **Linux** | Intel x64 | [jc303-linux_x64-plugins.zip](https://github.com/midilab/jc303/releases/download/v0.12.3/jc303-0.12.3-linux_x64-plugins.zip) |
-| **Linux** | ARM64 | Coming soon |
+Visit [JC-303 Download Page](https://midilab.co/jc303) to grab yours.
 
 ---
 
@@ -106,6 +101,78 @@ After copying, rescan plugins in your DAW.
 The JC-303 synthesis core is based on **Open303**, an open-source digital emulation of the TB-303 that began in 2009 when Robin Schmidt posted a [call for collaborators](https://www.kvraudio.com/forum/viewtopic.php?t=262829) on the KVR Audio forum.
 
 Over 15 years, a community of TB-303 enthusiasts dove into oscilloscope measurements, circuit reverse engineering, and deep analysis of the original hardware's quirks and character. The result is one of the most accurate open-source TB-303 emulations available.
+
+---
+
+## Step Sequencer
+
+JC303 ships with a full acid step sequencer ported from [Aciduino V2](https://midilab.co/aciduino). It is a 16-step monophonic sequencer clocked sample-accurately from the audio thread, playing the built-in 303 engine and sending MIDI out to the host. Note length is the authentic 303 half-step (50%) gate, and slide/tie bridge correctly from the last step back to the first. The sequencer panel and manual below target the `midilabv2` GUI theme.
+
+### Layout
+
+Each of the 16 steps is a column of controls:
+
+| Row | Control | Meaning |
+|--|--|--|
+| `step` | LED | Selects the step to edit; also shows the playing step and the active pattern length |
+| `rest` | toggle | Note ON (toggle up) or rest (toggle down) |
+| `accent` | micro-toggle | Step plays with accent |
+| `slide` | micro-toggle | Step slides into the next one |
+| `tie` | micro-toggle | Step ties into the previous note |
+
+Below the grid are the transport buttons (`PLAY/STOP`, `REC`, `REST`, `CLEAR`, `gen`), the generative mod knobs, and the on-screen octave keyboard.
+
+### Editing steps
+
+- **Left-click a step LED** to select the step to edit. The selected step blinks; the step currently playing is highlighted. Clicking a step at or beyond the active pattern length snaps the selection to the last active step.
+- **Note/rest toggle**: each step is a note by default; toggle it off to make it a rest, on to re-activate it.
+- **Accent / Slide / Tie** are per-step toggles. A tie carries the previous note over, and handles wrap-around from the last step to the first.
+- The keyboard always shows the note of the selected step.
+
+### Setting the pattern length
+
+- **Right-click any step LED** to set the pattern length from 1 to 16 (the clicked step becomes the last step of the pattern). Steps beyond the length are kept but stay silent.
+- Length can also be set with the `Length` item in the `SEQ` menu page.
+
+### Seq keyboard
+
+- **Click a key** to set the note of the selected step.
+- **Mouse wheel over the keyboard** transposes the note of the selected step by one octave per notch (the octave of the keyboard follows the note).
+- In record mode the rec cursor is the target for both actions.
+
+### Record mode
+
+Turn `REC` on to enter serial (step-by-step) entry. The record cursor starts at the currently selected step and advances one step per entered event, wrapping at the pattern length.
+
+- **Keyboard**: press a key to record its note and advance. Existing accent/slide/tie flags on the step are kept.
+- **External MIDI**: velocity **100 or above** records the step with accent; striking a second note while one is still held records a slide (legato); tapping the sustain pedal (CC64, 127 on) records a rest.
+- **`REST` button**: in record mode it records a rest and advances the cursor; outside record mode it turns the selected step into a rest and moves the selection to the next step.
+- **`CLEAR` button** resets the whole track to rests (all accents, slides and ties removed).
+
+### Generative
+
+The `gen` button generates a random pattern across all 16 steps using:
+
+| Knob | Range (default) | Meaning |
+|--|--|--|
+| `FILL` | 0–100 (80) | % chance each step is ON (not a rest) |
+| `ACC` | 0–100 (50) | % chance of accent on an ON step |
+| `SLIDE` | 0–100 (30) | % chance of slide on an ON step |
+| `TIE` | 0–100 (100) | % chance of tie on a rest step |
+| `TONES` | 1–12 (4) | Number of pitch classes to snap to (1 = single note) |
+| `LOW` | 0–127 (20) | Lowest MIDI note in the random pitch range |
+| `RANGE` | 0–127 (48) | Range above `LOW` of the random pitches |
+
+The sequencer is briefly muted while a pattern is generated so no stray notes play. Generating keeps the pattern length intact but overwrites the steps within it.
+
+### Transport and clock
+
+- **`PLAY/STOP`** starts and stops the sequencer.
+- The `SEQ` menu page in the LCD exposes:
+  - **Length** — pattern length (1–16).
+  - **Tempo** — internal BPM (20–300); active only in `Internal` sync mode.
+  - **Sync Mode** — `Internal` (free-running at Tempo), `Host` (follows the DAW transport position and tempo), or `Midi Clock` (follows external MIDI Start/Stop/Clock messages).
+  - **Start Mode** — `Transport` (starts on host transport or MIDI Start) or `Note Trigger` (starts automatically on the first incoming note, even while stopped).
 
 ---
 
@@ -207,8 +274,9 @@ Copy the `vstsdk2.4/` folder to the project root before running CMake to enable 
 - ✅ Graphical user interface
 - ✅ Internal engine tuning parameters (Devilfish inspired)
 - ✅ Overdrive section
+- ✅ Step sequencer
+- 🔄 Step Sequencer Patterns
 - 🔄 Preset support
-- 🔄 Step sequencer
 
 ---
 
