@@ -1,4 +1,24 @@
 #!/bin/bash
+set -euo pipefail
 
-#export UV_USE_IO_URING=0
-yarn docusaurus start
+cd "$(dirname "$0")"
+
+IMAGE=midilab-dev
+
+# Build once, then reuse the image (source is bind-mounted, so edits are picked
+# up live). Rebuild by hand if package.json/yarn.lock change: docker build --target dev -t $IMAGE .
+if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
+  docker build --target dev -t "$IMAGE" .
+fi
+
+tty_flags=()
+[ -t 0 ] && tty_flags=(-it)
+
+# Pre-create the mountpoint so Docker doesn't leave a root-owned dir on the host.
+mkdir -p node_modules
+
+docker run --rm "${tty_flags[@]}" \
+  -p 3000:3000 \
+  -v "$PWD:/app" \
+  -v /app/node_modules \
+  "$IMAGE"

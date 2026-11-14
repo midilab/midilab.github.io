@@ -64,6 +64,48 @@ As far as software emulations of the TB-303 go and according to [Acid Voice](htt
       _template: "Card",
       content:
         "JC-303 offers VST2, VST3, LV2, CLAP and AU compatibility for seamless integration with your favorite DAWs."
+    },
+    {
+      type: "title",
+      title: "Oscillator Models",
+      _template: "Card",
+      content:
+        "Beyond the original Open303 voice, JC-303 adds two more oscillator models: the Roland Alpha Juno DCO family with a JP-8000-style supersaw, and the JP-8000 Phaseshaper with triangle modulation, ripple supersaw and vector-phaseshaping formant."
+    },
+    {
+      type: "title",
+      title: "Eight Filter Models",
+      _template: "Card",
+      content:
+        "Swap the filter to change the whole character of the 303. Eight models are included, from the original TeeBee and the SPICE-calibrated Spicy to circuit models of the Korg MS-20, Roland Juno-106, EDP Wasp, Doepfer A-124, Oberheim SEM and ARP 4075."
+    },
+    {
+      type: "title",
+      title: "Mod Matrix & LFO",
+      _template: "Card",
+      content:
+        "A four-slot modulation matrix, each slot with its own source, destination and bipolar amount, fed by a full LFO. Route sources like Env+, Accent, Key, Random and Cutoff to cutoff, pitch, pulse width, resonance, overdrive and more."
+    },
+    {
+      type: "title",
+      title: "Acid Step Sequencer",
+      _template: "Card",
+      content:
+        "A full 16-step acid sequencer ported from Aciduino V2, clocked sample-accurately from the audio thread. Accent, slide and tie per step, plus mute, hammer, per-step reverse and full reverse playback, swing, pattern offsets and a generative engine."
+    },
+    {
+      type: "title",
+      title: "Presets & Banks",
+      _template: "Card",
+      content:
+        "Every sound is a plain JSON file and every bank is a folder, so presets are easy to edit, back up and share. A factory bank ships in the box, two assignable mod knobs keep your most-used parameters at hand, and community banks can become factory presets."
+    },
+    {
+      type: "title",
+      title: "Microtuning",
+      _template: "Card",
+      content:
+        "Load AnaMark .tun scale files straight from the Tuning knob's right-click menu, or reset to 12-TET. The active scale is saved with the project."
     }
   ]}
 />
@@ -79,6 +121,10 @@ Over the course of a decade, a community of TB-303 enthusiasts led by [Robin Sch
 ### GuitarML Integration
 
 By capturing the sound output of real overdrive pedals and cabinets, the [GuitarML](https://guitarml.com/) project uses machine learning to train models that can be used in real-time to recreate the sound of actual overdrive! It is a community-driven project with a large and growing library of trained pedal and cabinet models available for download and testing, offering sheer unlimited tonal possibilities.
+
+### Aciduino Based
+
+JC-303's step sequencer is based on [Aciduino](/aciduino), an open-source DIY TB-303 step sequencer clone for hardware — an Arduino, Teensy or ESP32. The same sequencer engine now runs inside JC-303.
 
 ## Installation instructions
 
@@ -153,73 +199,37 @@ sudo xattr -rd com.apple.quarantine /Library/Audio/Plug-Ins/LV2/JC303.lv2
 
 ## Step Sequencer
 
-JC303 ships with a full acid step sequencer ported from [Aciduino V2](https://midilab.co/aciduino). It is a 16-step monophonic sequencer clocked sample-accurately from the audio thread, playing the built-in 303 engine and sending MIDI out to the host. Note length is the authentic 303 half-step (50%) gate, and slide/tie bridge correctly from the last step back to the first. The sequencer panel and manual below target the `midilabv2` GUI theme.
+JC-303 ships with a full 16-step acid step sequencer ported from [Aciduino V2](https://midilab.co/aciduino), clocked sample-accurately from the audio thread and sending MIDI out to the host. The controls are:
 
-### Layout
+- **Steps:** 16 columns, each with `rest`, `accent`, `slide` and `tie`, showing its pitch name.
+- **Transport:** `PLAY/STOP`, `REC` (step entry), `REST`, `CLEAR` and `gen` (generative).
+- **Pattern length:** right-click any step (1–16), or the `SEQ` page's `Length`.
+- **Generative:** the `FILL`, `ACC`, `SLIDE`, `TIE`, `TONES`, `LOW` and `RANGE` knobs, with `Shift`/`Alt` + `gen` to keep the rhythm or the pitches.
+- **Sequence keyboard:** click a key to set the selected step's note; the mouse wheel transposes it by octave.
+- **`SEQ` page:** `Length`, `Tempo`, `Sync Mode` and `Start Mode`.
 
-Each of the 16 steps is a column of controls:
+The full walkthrough — reverse playback, mute and hammer, swing and the pattern offsets — is in the [documentation](/docs/dsp/jc303#step-sequencer).
 
-| Row | Control | Meaning |
-|--|--|--|
-| `step` | LED | Selects the step to edit; also shows the playing step and the active pattern length |
-| `rest` | toggle | Note ON (toggle up) or rest (toggle down) |
-| `accent` | micro-toggle | Step plays with accent |
-| `slide` | micro-toggle | Step slides into the next one |
-| `tie` | micro-toggle | Step ties into the previous note |
+## Overdrive
 
-Below the grid are the transport buttons (`PLAY/STOP`, `REC`, `REST`, `CLEAR`, `gen`), the generative mod knobs, and the on-screen octave keyboard.
+JC-303's overdrive is a neural model of a real drive pedal or amp, based on [GuitarML](https://guitarml.com/). The controls are:
 
-### Editing steps
+- **Main panel:** the overdrive on/off switch, `DRIVE` and `DRY/WET`.
+- **`OVD` page:** `Model` (the pedal or amp), `Pre VCA` (drive before the amplitude envelope) and `Disperse` (all-pass before the drive).
 
-- **Left-click a step LED** to select the step to edit. The selected step blinks; the step currently playing is highlighted. Clicking a step at or beyond the active pattern length snaps the selection to the last active step.
-- **Note/rest toggle**: each step is a note by default; toggle it off to make it a rest, on to re-activate it.
-- **Accent / Slide / Tie** are per-step toggles. A tie carries the previous note over, and handles wrap-around from the last step to the first.
-- The keyboard always shows the note of the selected step.
+It ships with a set of built-in models, and more can be dropped into `<Documents>/midilab/JC303/overdrive_models/`. See the [documentation](/docs/dsp/jc303#overdrive) for the models and how to add them.
 
-### Setting the pattern length
+## Mods
 
-- **Right-click any step LED** to set the pattern length from 1 to 16 (the clicked step becomes the last step of the pattern). Steps beyond the length are kept but stay silent.
-- Length can also be set with the `Length` item in the `SEQ` menu page.
+The `MOD` switch turns the modifications on and off; with it off the engine is a stock TB-303. With it on, the LCD `MOD` page exposes:
 
-### Seq keyboard
+- **Filter:** `Filter Model`, `Filter Morph`, `Res Trim`, `Filter Quality`, `Filter Tension`, `Filter Saturation`, `Saturation Bias`, `Saturation Rail`, `Bass Comp`, `Filter FM`, `Filter Feedback`.
+- **Oscillator:** `Osc Model`, `Square Model`, `Square Drive`, `Juno Wave`, `Super Detune`, `Super Mix`, `Shaper Mode`, `Shape Drift`, `Formant Split`.
+- **Envelope and timing:** `Normal decay`, `Accent decay`, `Accent sweep`, `Soft attack`, `Slide time`.
+- **Sub oscillator:** `Sub Osc`, `Sub Octave -2/-1`.
+- **LFO and matrix:** `LFO rate`, `LFO depth`, `LFO wave`, `LFO dest`, `LFO phase`, `LFO key sync`, `LFO contour`, `Env dest`, `Env amount`, and the `Mod 3` / `Mod 4` source, dest and amount rows.
 
-- **Click a key** to set the note of the selected step.
-- **Mouse wheel over the keyboard** transposes the note of the selected step by one octave per notch (the octave of the keyboard follows the note).
-- In record mode the rec cursor is the target for both actions.
-
-### Record mode
-
-Turn `REC` on to enter serial (step-by-step) entry. The record cursor starts at the currently selected step and advances one step per entered event, wrapping at the pattern length.
-
-- **Keyboard**: press a key to record its note and advance. Existing accent/slide/tie flags on the step are kept.
-- **External MIDI**: velocity **100 or above** records the step with accent; striking a second note while one is still held records a slide (legato); tapping the sustain pedal (CC64, 127 on) records a rest.
-- **`REST` button**: in record mode it records a rest and advances the cursor; outside record mode it turns the selected step into a rest and moves the selection to the next step.
-- **`CLEAR` button** resets the whole track to rests (all accents, slides and ties removed).
-
-### Generative
-
-The `gen` button generates a random pattern across all 16 steps using:
-
-| Knob | Range (default) | Meaning |
-|--|--|--|
-| `FILL` | 0–100 (80) | % chance each step is ON (not a rest) |
-| `ACC` | 0–100 (50) | % chance of accent on an ON step |
-| `SLIDE` | 0–100 (30) | % chance of slide on an ON step |
-| `TIE` | 0–100 (100) | % chance of tie on a rest step |
-| `TONES` | 1–12 (4) | Number of pitch classes to snap to (1 = single note) |
-| `LOW` | 0–127 (20) | Lowest MIDI note in the random pitch range |
-| `RANGE` | 0–127 (48) | Range above `LOW` of the random pitches |
-
-The sequencer is briefly muted while a pattern is generated so no stray notes play. Generating keeps the pattern length intact but overwrites the steps within it.
-
-### Transport and clock
-
-- **`PLAY/STOP`** starts and stops the sequencer.
-- The `SEQ` menu page in the LCD exposes:
-  - **Length** — pattern length (1–16).
-  - **Tempo** — internal BPM (20–300); active only in `Internal` sync mode.
-  - **Sync Mode** — `Internal` (free-running at Tempo), `Host` (follows the DAW transport position and tempo), or `Midi Clock` (follows external MIDI Start/Stop/Clock messages).
-  - **Start Mode** — `Transport` (starts on host transport or MIDI Start) or `Note Trigger` (starts automatically on the first incoming note, even while stopped).
+Each mod is explained in the [documentation](/docs/dsp/jc303#mods).
 
 *Disclaimer: Roland and TB-303 are registered trademarks of the Roland Corporation.*\
 *JC-303 is not affiliated with or endorsed by Roland Corporation.*
