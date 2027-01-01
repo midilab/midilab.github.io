@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <Layout
       title="Open electronic musical instruments"
-      description="Electronic musical instruments you really own: sequencers, plugins, firmware and libraries, open from the hardware to the code. Home of JC-303 and Aciduino."
+      description="Open source instruments for electronic music: synth plugins, MIDI sequencers, boards and code libraries. Home of JC-303 and Aciduino."
     >
       <main>
         <Tones>

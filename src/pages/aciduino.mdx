@@ -1,12 +1,12 @@
 ---
-title: Aciduino, open live sequencer for acid and drums
-description: A live sequencer with up to 16 tracks of bass lines and drums, pattern generators and mute scenes. Open firmware for Teensy, ESP32 and Arduino Mega.
+title: Aciduino, TB-303 and TR-808 step sequencer clone
+description: "TB-303 and TR-808 step sequencer clone and MIDI controller: pattern grid, mute grid, generators and live recording. For Teensy, ESP32 and Arduino Mega."
 image: /img/social/aciduino.png
 blocks:
   - _template: "hero"
     kind: "Live sequencer"
     title: "Aciduino"
-    subtitle: "Bass lines and drums on up to 16 tracks. Write patterns by hand or let the generators start one, then play the whole set with patterns and mutes."
+    subtitle: "Turn your synths into an acid machine: a TB-303 and TR-808 step sequencer clone and MIDI controller. Pattern grid like Ableton Live, mute grid, pattern generators and live recording."
     pattern: true
     tone: "lime"
     actions:
@@ -20,7 +20,7 @@ blocks:
     note: "v2.0.0, free and open source."
 ---
 
-Aciduino is a sequencer that you hold in your hands. It plays your synths and drum machines over MIDI, with a programming style inspired by the TB-303 and the TR-808. You build it with common parts, and it belongs to you: the firmware, the schematics and the 3D case files are all open.
+Aciduino is a sequencer, not a synth: it plays your synths and drum machines over MIDI. You write the patterns step by step, as on the TB-303 and the TR-808, or record them from a MIDI keyboard. You build it with common parts, and the firmware, the schematics and the 3D case files are open.
 
 ## For the stage
 
@@ -28,27 +28,27 @@ Aciduino is a sequencer that you hold in your hands. It plays your synths and dr
   cards={[
     {
       _template: "Card",
-      title: "Patterns in a grid",
+      title: "Pattern grid",
       content:
-        "Call any pattern of any track, or a whole scene at once, while the music plays."
+        "Start any pattern of any track, or a whole scene, while the music plays. Like the clips of Ableton Live."
     },
     {
       _template: "Card",
-      title: "Mute scenes",
+      title: "Mute grid",
       content:
-        "Keep up to 4 mute states in a pattern scene, and make the intro, the build-up and the drop out of a single pattern."
+        "Mute the bass lines and each drum voice. Every pattern keeps 4 sets of mutes, and you change between them live."
     },
     {
       _template: "Card",
-      title: "Tight clock",
+      title: "Clock sync",
       content:
-        "The clock runs on a hardware timer, with µClock. Aciduino leads your gear, or follows it."
+        "Send MIDI clock to your gear, or follow it. The timing runs on a hardware timer, with µClock."
     },
     {
       _template: "Card",
-      title: "TR-909 style swing",
+      title: "Shuffle",
       content:
-        "Shuffle for the drums and the bass lines, in the style of the TR-909."
+        "TR-909 style swing for the drums and the bass lines."
     }
   ]}
 />
@@ -59,13 +59,13 @@ Aciduino is a sequencer that you hold in your hands. It plays your synths and dr
   cards={[
     {
       _template: "Card",
-      title: "Generators",
+      title: "Pattern generators",
       content:
-        "Acid lines that stay in the scale you choose, and Euclidean rhythms for the drums. Turn a few parameters until it grooves."
+        "Acid lines in the scale you choose, and Euclidean rhythms for the drums. Set the amount of notes, accents, slides, ties and rolls."
     },
     {
       _template: "Card",
-      title: "Record",
+      title: "Live recording",
       content:
         "Play the notes on a MIDI keyboard, in real time or step by step."
     },
@@ -73,13 +73,13 @@ Aciduino is a sequencer that you hold in your hands. It plays your synths and dr
       _template: "Card",
       title: "MIDI controller",
       content:
-        "Up to 16 controls per track for your synths, sent from the same device."
+        "16 MIDI CCs per track, to control the cutoff, the decay or any other parameter of your synths."
     },
     {
       _template: "Card",
       title: "Memory",
       content:
-        "Your patterns stay in the device when you turn it off."
+        "Your patterns stay saved when you turn it off."
     }
   ]}
 />
@@ -92,7 +92,7 @@ Aciduino is a sequencer that you hold in your hands. It plays your synths and dr
 | 303 step | Note, octave, rest, tie, slide, accent |
 | 808 step | Voice, note, accent, roll |
 | Display | OLED |
-| Connections | MIDI and USB MIDI, CV/Gate as an extension |
+| Connections | MIDI and USB MIDI |
 | Extensions | Up to 16 pots, and 24 buttons with LEDs |
 | Runs on | Teensy 3.2 or newer, ESP32, Arduino Mega |
 | License | Open source, see the [repository](https://github.com/midilab/aciduino) |
@@ -101,7 +101,7 @@ Aciduino is a sequencer that you hold in your hands. It plays your synths and dr
 
 <YouTube videoId="7D5RpPdX0to" title="Aciduino V2 plays Phuture's Acid Tracks" plain />
 
-Phuture's "Acid Tracks" with two 303 tracks and one 808 track, played live only with the mute scenes.
+Phuture's "Acid Tracks" with two 303 tracks and one 808 track, played live with the mute grid.
 
 - [Composing a track from zero](https://www.youtube.com/watch?v=CIfeWffOZNE), with the harmonizer and the Euclidean generator
 - [Aciduino V1 in a jam](https://www.youtube.com/watch?v=6aK7QXh4mrA), with two bass lines, two synths and a drum machine
@@ -117,4 +117,4 @@ Phuture's "Acid Tracks" with two 303 tracks and one 808 track, played live only 
 
 The uONE, our own open board that runs Aciduino, is in development. [Read about it and join the watchlist](/blog/uone).
 
-*Roland, TB-303, TR-808 and TR-909 are registered trademarks of Roland Corporation. Aciduino is not affiliated with or endorsed by Roland Corporation.*
+*Roland, TB-303, TR-808 and TR-909 are registered trademarks of Roland Corporation. Ableton and Ableton Live are trademarks of Ableton AG. Aciduino is not affiliated with or endorsed by them.*

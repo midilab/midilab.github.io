@@ -71,10 +71,8 @@ export default function SupportMidilabSection() {
                 Help us turn open designs into kits you can buy
               </h2>
               <p className={styles.desc}>
-                Everything we publish stays open and free. Now we are working on our own kits and
-                assembled instruments, for those who would rather play than solder. A donation pays
-                for prototypes, parts and the first production run. It is optional, and very
-                appreciated.
+                Everything we publish is open and free. Now we are working on kits and assembled
+                instruments. Your donation pays for prototypes, parts and the first production run.
               </p>
             </div>
 

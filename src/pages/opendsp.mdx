@@ -1,8 +1,8 @@
 ---
-title: OpenDSP, turn a PC or Raspberry Pi into a sound machine
+title: OpenDSP, audio system for PC and Raspberry Pi
 description: >-
-  A free, open-source OS turning PCs and Raspberry Pis into dedicated,
-  low-latency audio/video DSP machines.
+  Free, open source audio system for PC and Raspberry Pi. Synths, effects and DJ setups
+  with low latency, controlled over MIDI and OSC.
 blocks:
   - _template: "hero"
     title: "OpenDSP"
@@ -17,91 +17,83 @@ blocks:
         _template: "link"
 ---
 
-**Imagine:** A dedicated hardware box running your favorite synths, effects, DJ setup, or custom video processing rig. No mouse, no keyboard, no monitor needed. Low-latency DSP power controlled entirely via MIDI or OSC.
+OpenDSP is a free, open source system for audio and video. It runs your synths, effects, DJ setup or visuals on a dedicated machine, with low latency. You control it with the gear you already have: MIDI controllers, or a tablet or phone with an OSC app. The idea comes from hardware like the [Muse Receptor](https://www.museresearch.com/products/receptor-classic.php).
 
-**Build:** Give new life to old computers or utilize budget-friendly Raspberry Pi boards to build your own DSP box. Free and open-source, making powerful DSP accessible to everyone.
+* **Synths and effects:** software emulations of the Yamaha DX7, Moog, Nord Lead, Access Virus and Waldorf synths, Fender guitar amps, the Roland Space Echo and spring reverbs.
+* **Audio and video:** programs made with Processing and Puredata, for live shows, art installations or the studio.
 
-Inspired by dedicated hardware like the [Muse Receptor](https://www.museresearch.com/products/receptor-classic.php), but completely **free, open-source, and affordable to build**, OpenDSP transforms your old PC or Raspberry Pi into a standalone DSP powerhouse. It's designed from the ground up for performance, stripping away unnecessary overhead to deliver minimal latency for demanding audio and video tasks.
-
-Control everything using the gear you already own – MIDI controllers, tablets, or smartphones running OSC apps.
-
-* **Emulate Legends:** Run software emulations of classic synths (Yamaha DX7, Moog, Nord Lead, Access Virus, Waldorf), guitar amps (Fender Cabinets), iconic effects (Roland Space Echo, Spring Reverbs), and much more.
-* **Build Interactive Systems:** Program real-time audio-visual experiences using tools like Processing and Puredata in a stable, automated environment perfect for live performance, art installations, or studio work.
-
-## Key Features
+## Features
 
 <CardSection
   cards={[
     {
       _template: "Card",
-      title: "Headless Operation",
+      title: "No screen needed",
       content:
-        "Manage presets, trigger actions, and tweak parameters entirely via MIDI and OSC protocols. No screen, keyboard, or mouse required during performance.",
+        "Load presets, trigger actions and change parameters over MIDI and OSC. No screen, keyboard or mouse.",
       to: ""
     },
     {
       _template: "Card",
-      title: "Optimized Low Latency",
+      title: "Low latency",
       content:
-        "Built on a lightweight OS with a low-latency kernel. Your CPU power is dedicated to audio and video processing, not background bloat.",
+        "A small Linux system with a low-latency kernel. Most of the processor is free for your audio and video.",
       to: ""
     },
     {
       _template: "Card",
-      title: "Deeply Customizable",
+      title: "Custom mods",
       content:
-        "Built on Linux and open-source tools. Create custom processing environments ('mods') with simple text configurations. Combine apps freely.",
+        "Combine the applications you want in your own mods, with simple text files.",
       to: ""
     },
     {
       _template: "Card",
-      title: "Robust Read-Only OS",
+      title: "Safe to unplug",
       content:
-        "Power off safely by simply unplugging – ideal for live gigs and installations. The core OS is protected, preventing data corruption from shutdowns.",
+        "The system is read-only. At the end of the gig, just switch the power off.",
       to: ""
     },
     {
       _template: "Card",
-      title: "Network File Access",
+      title: "Files over the network",
       content:
-        "Manage samples, presets, and configs easily. OpenDSP automatically shares user data over the network (share name 'opendsp') from Linux, Mac, or Windows.",
+        "Your samples, presets and settings are shared on the network (share name opendsp), for Linux, macOS and Windows.",
       to: ""
     },
     {
       _template: "Card",
-      title: "Optional GUI Access",
+      title: "Desktop in the browser",
       content:
-        "Need a graphical interface for setup? Access a virtual desktop via any web browser (http://opendsp/) or standard VNC client (opendsp:5900).",
+        "Need a screen for the setup? Open http://opendsp/ in a web browser, or use a VNC client (opendsp:5900).",
       to: ""
     },
     {
       _template: "Card",
-      title: "Built-in WiFi Hotspot",
+      title: "WiFi hotspot",
       content:
-        "Plug in a compatible USB WiFi dongle to create a wireless network ('OpenDSP', Pass: opendspd). Connect devices for wireless OSC control.",
+        "Plug in a compatible USB WiFi dongle and connect your devices for OSC control without cables. Network OpenDSP, password opendspd.",
       to: ""
     },
     {
       _template: "Card",
-      title: "Dedicated Video Output",
+      title: "Free video output",
       content:
-        "Perfect for VJs and visuals. The main display output (HDMI/DVI) is kept free for projection. Manage the system without disrupting the visuals.",
+        "HDMI or DVI stays free for your visuals. You manage the system without showing it on the projector.",
       to: ""
     }
   ]}
 />
 
-## Understanding "Mods"
+## Mods
 
-OpenDSP uses **"mods"** – pre-defined configurations that launch and interconnect multiple applications to act as a single, cohesive system (like a virtual effects rack or a complete DJ setup).
+A **mod** is a text configuration that starts several applications and connects them to work as one: a rack of effects, for example, or a complete DJ setup.
 
-* **Powerful Automation:** Mods define how applications start, connect (audio, MIDI, OSC), and respond to external control signals.
-* **Headless Control:** Load different mods, manage projects within mods, and save your sessions – all via MIDI or OSC commands.
-* **Simple Configuration:** Creating your own mods is straightforward, requiring just text file edits to wire up complex interactions.
+* **Automatic:** the mod starts the applications and makes the audio, MIDI and OSC connections.
+* **No screen:** load mods, open projects and save your sessions over MIDI or OSC.
+* **Your own mods:** you make them by editing text files.
 
-## OpenDSP in Action
-
-See how OpenDSP can be used to build powerful, dedicated processing rigs:
+## OpenDSP in action
 
 <CardSection
   cards={[
@@ -109,17 +101,17 @@ See how OpenDSP can be used to build powerful, dedicated processing rigs:
       _template: "Card",
       youtubeVid: "2uJZTJCUkSI",
       plainCover: true,
-      title: "Emulated Dub System (RPi)",
+      title: "Dub DJ setup on a Raspberry Pi",
       content:
-        "This mod runs Mixxx (2 decks) routed to ecasound as a digital mixer that connects to ingen to serve reverb/delay plugins, emulating a Dub DJ setup. Fully controllable via MIDI per the [mod docs](https://github.com/midilab/opendsp-mods/blob/master/midilab/mixxx-dub/README.md)."
+        "Two Mixxx decks, a digital mixer (ecasound) and reverb and delay plugins (ingen), all controlled over MIDI. Read the [mod docs](https://github.com/midilab/opendsp-mods/blob/master/midilab/mixxx-dub/README.md)."
     }
   ]}
 />
 
-## User Manual
+## Manual
 
-Dive deeper into configuration, available mods, and usage details on our **[Official Wiki](https://github.com/midilab/opendsp/wiki)**.
+The configuration, the list of mods and how to use them are on the **[wiki](https://github.com/midilab/opendsp/wiki)**.
 
-## Get Involved: Source Code
+## Source code
 
-OpenDSP is an open-source project. Fork the code, contribute your own mods, report issues, and join the development community on **[GitHub](https://github.com/midilab/opendsp/)**.
+OpenDSP is open source. See the code, send your mods or report a problem on **[GitHub](https://github.com/midilab/opendsp/)**.

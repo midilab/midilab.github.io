@@ -1,11 +1,11 @@
 ---
-title: µCtrl, firmware framework for music hardware
+title: µCtrl, firmware library for music hardware
 description: Drivers for pots, buttons, LEDs, touch, MIDI, OLED and storage, with a page system for your interface. For Arduino and PlatformIO.
 blocks:
   - _template: "hero"
     title: "µCtrl"
-    kind: "Firmware framework"
-    subtitle: "Drivers for pots, buttons, LEDs, touch, MIDI and display, so you can work on the instrument and not on the wiring."
+    kind: "Firmware library"
+    subtitle: "Drivers for pots, buttons, encoders, LEDs, touch, MIDI, OLED and storage, and a page system for your interface. For Arduino and PlatformIO."
     actions:
       - title: "View Releases on GitHub"
         href: "https://github.com/midilab/uCtrl/releases"
@@ -16,9 +16,7 @@ blocks:
         _template: "link"
 ---
 
-**µCtrl** is a firmware framework specifically designed for the [µMODULAR](/umodular "Open-Source Toolkit for Building Custom MIDI Controllers & Instruments") hardware ecosystem. It dramatically simplifies the process of developing robust, high-performance musical instruments, sequencers, controllers, and other interactive devices using Arduino/PlatformIO compatible boards.
-
-Think of µCtrl as the software brain connecting your hardware ideas. It provides tested drivers for common electronic components and a structured framework for building your application's logic and user interface, letting you focus on creativity rather than low-level complexities.
+**µCtrl** is the firmware library of [µMODULAR](/umodular). It has tested drivers for the common parts of a controller, and a page system for the interface. You write the sequencer, the controller or the instrument, and µCtrl takes care of the hardware.
 
 ## Features
 
@@ -26,40 +24,40 @@ Think of µCtrl as the software brain connecting your hardware ideas. It provide
   cards={[
     {
       _template: "Card",
-      title: "Precise Real-time Control",
+      title: "Real time",
       content:
-        "Achieve musically tight timing. µCtrl leverages hardware timer interrupts for accurate task scheduling, crucial for sequencers and responsive instruments."
+        "Tasks run on hardware timer interrupts, for sequencers and instruments that need exact timing."
     },
     {
       _template: "Card",
-      title: "Reliable & Safe Operation",
+      title: "Safe API",
       content:
-        "Built for stability during performance. Features resource-safe APIs to prevent common pitfalls in real-time embedded programming."
+        "Your code and the interrupts use the hardware without conflicts."
     },
     {
       _template: "Card",
-      title: "Accelerated Development",
+      title: "Ready drivers",
       content:
-        "Get building faster. Provides pre-built drivers and UI components, letting you focus on unique application features, not reinventing basic hardware interfacing."
+        "Say which pins you use, and read the knobs or light the LEDs. No need to write the drivers."
     },
     {
       _template: "Card",
-      title: "Broad Hardware Support",
+      title: "Common parts",
       content:
-        "Easily integrate common parts. Includes tested drivers for shift registers (165/595), multiplexers (4051/4067), displays, MIDI, touch sensors, and more."
+        "165 and 595 shift registers, 4051 and 4067 multiplexers, OLED displays, MIDI, touch and more."
     },
     {
       _template: "Card",
-      title: "Multi-Architecture Portability",
+      title: "Many boards",
       content:
-        "Write code once, run on many platforms. Compile your projects seamlessly across various microcontrollers (AVR, ARM) without extensive modifications."
+        "The same code runs on AVR, Teensy, ESP32 and XIAO M0."
     }
   ]}
 />
 
 ## Modules
 
-µCtrl provides dedicated modules to interface with specific types of hardware:
+One module for each type of hardware:
 
 <CardSection
   cards={[
@@ -67,62 +65,62 @@ Think of µCtrl as the software brain connecting your hardware ideas. It provide
       _template: "Card",
       title: "AIN (Analog Input)",
       content:
-        "Read pots, faders, sensors (up to 64). Supports direct ADC pins & multiplexers (4051/4067). Provides cleaned, real-time value updates."
+        "Up to 64 pots, faders or sensors, on the pins of the board or with 4051 and 4067 multiplexers. The values come already filtered."
     },
     {
       _template: "Card",
       title: "DIN (Digital Input)",
       content:
-        "Handle buttons & encoders. Supports direct pins & shift registers (165). Includes debouncing and triggers callbacks on state changes."
+        "Up to 64 buttons or encoders, on the pins of the board or with 165 shift registers. With debounce, and a callback for each change."
     },
     {
       _template: "Card",
       title: "DOUT (Digital Output)",
       content:
-        "Control LEDs & other digital outputs. Supports direct pins & shift registers (595). Allows direct, real-time control of output states."
+        "Up to 64 LEDs or other digital outputs, on the pins of the board or with 595 shift registers."
     },
     {
       _template: "Card",
       title: "TOUCH (Capacitive)",
       content:
-        "Implement touch interfaces using common analog inputs of your microcontroller. Provides reliable detection of touch events for modern UIs."
+        "Up to 32 touch buttons, on the analog inputs of the board."
     },
     {
       _template: "Card",
       title: "MIDI Interface",
       content:
-        "Send & receive MIDI messages reliably. Wraps standard MIDI libraries with a resource-safe interface suitable for real-time tasks."
+        "Send and receive MIDI, with the standard Arduino MIDI libraries."
     },
     {
       _template: "Card",
       title: "OLED Display",
       content:
-        "Drive monochrome OLED screens (I2C/SPI) using the powerful U8g2 library. Simplified API for drawing text and graphics."
+        "Text and graphics on monochrome OLED displays (I2C or SPI), with the U8g2 library."
     },
     {
       _template: "Card",
       title: "STORAGE Interface",
       content:
-        "Abstracts non-volatile storage. Read/write data easily using internal EEPROM or external SD cards for presets and settings."
+        "Save presets and settings in the internal EEPROM or on an SD card."
     },
     {
       _template: "Card",
       title: "External SRAM",
       content:
-        "Expand available memory by interfacing with external SRAM chips (e.g., 23LC1024), crucial for complex applications with large data needs."
+        "More memory for your project, with external SRAM chips such as the 23LC1024."
     },
     {
       _template: "Card",
       title: "PAGE UI System",
       content:
-        "Build complex, interactive user interfaces. Provides a structured environment using components and pages for modular application design."
+        "Build the interface with pages and components, and use them again in other projects."
     }
   ]}
 />
 
 ## Applications
 
-These examples (also featured on the main µMODULAR page) showcase projects built using the µCtrl firmware:
+Instruments with µCtrl inside:
 
 <CardSection
   cards={[
@@ -132,7 +130,7 @@ These examples (also featured on the main µMODULAR page) showcase projects buil
       youtubeVid: "7D5RpPdX0to",
       plainCover: true,
       content:
-        "This Roland-inspired step sequencer utilizes µCtrl for handling inputs (pots/buttons), outputs (LEDs), MIDI communication, and display management."
+        "TB-303 and TR-808 step sequencer clone and MIDI controller. µCtrl runs the pots, the buttons, the LEDs, the MIDI and the display."
     },
     {
       _template: "Card",
@@ -140,13 +138,11 @@ These examples (also featured on the main µMODULAR page) showcase projects buil
       youtubeVid: "2uJZTJCUkSI",
       plainCover: true,
       content:
-        "Midilab's custom unit relies heavily on µCtrl for its sequencing engine, controller logic, MIDI processing, and real-time display updates via the Page system."
+        "16-track step sequencer and MIDI controller for the stage and the studio - **by Midilab**."
     }
   ]}
 />
 
-## Getting Started
+## Getting started
 
-Ready to start coding your custom hardware?
-
-Explore the **[µCtrl GitHub Repository](https://github.com/midilab/uCtrl)** for detailed documentation, setup instructions, examples, and the complete framework source code.
+Read the **[documentation](/docs/libraries/uctrl/)**, or see the code and the examples on **[GitHub](https://github.com/midilab/uCtrl)**.
