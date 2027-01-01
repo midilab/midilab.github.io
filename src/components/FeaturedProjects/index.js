@@ -6,10 +6,10 @@ import Downloads from '../Downloads';
 import styles from './index.module.css';
 
 const builders = [
-  ['µMODULAR', '/umodular', 'Boards and schematics to make your own controller'],
-  ['µClock', '/uClock', 'The tight BPM clock under Aciduino, from AVR to ESP32'],
-  ['µCtrl', '/uCtrl', 'Drivers for pads, knobs, display and MIDI'],
-  ['OpenDSP', '/opendsp', 'Turn a PC or a Raspberry Pi into a sound machine'],
+  ['µMODULAR', '/umodular', 'Open boards and schematics for your own MIDI controller'],
+  ['µClock', '/uClock', 'BPM clock library for Arduino, with MIDI and analog sync'],
+  ['µCtrl', '/uCtrl', 'Drivers for knobs, buttons, LEDs, display and MIDI'],
+  ['OpenDSP', '/opendsp', 'Synths, effects and DJ setups on a PC or a Raspberry Pi'],
 ];
 
 export default function FeaturedProjects() {
@@ -19,8 +19,8 @@ export default function FeaturedProjects() {
         <div className={styles.text}>
           <h2>JC-303</h2>
           <p>
-            The 303 for everyone: a free TB-303 clone with mods from its community, an AI overdrive
-            trained on real pedals and amps, and an acid sequencer inside.
+            The 303 for everyone: a free <span className="nowrap">TB-303</span> clone with mods from its
+            community, an AI overdrive trained on real pedals and amps, and an acid sequencer inside.
           </p>
           <p>
             Open source, for Windows, macOS and Linux.{' '}
@@ -43,10 +43,11 @@ export default function FeaturedProjects() {
         <div className={styles.text}>
           <h2>Aciduino</h2>
           <p>
-            A live sequencer: bass lines and drums on up to 16 tracks, with generators that write
-            patterns with you and mute scenes to build a set. It plays your synths over MIDI.
+            Turn your synths into an acid machine: a <span className="nowrap">TB-303</span> and{' '}
+            <span className="nowrap">TR-808</span> step sequencer clone and MIDI controller. Pattern
+            grid like Ableton Live, mute grid, pattern generators and live recording.
           </p>
-          <p>Open firmware for Teensy, ESP32 and Arduino Mega.</p>
+          <p>Open source, for Teensy, ESP32 and Arduino Mega.</p>
           <Link className="button button--lg" to="/aciduino">
             See Aciduino <ArrowRight className="icon-sm" />
           </Link>
@@ -57,7 +58,7 @@ export default function FeaturedProjects() {
       <section id="build" data-tone="dark" className={`${styles.builders} anchor-offset`}>
         <div className={styles.text}>
           <h2>Build your own</h2>
-          <p>The parts we build our instruments with. Each one works alone.</p>
+          <p>The parts inside our instruments. Use one, or all of them.</p>
         </div>
         <ul>
           {builders.map(([name, to, text]) => (
