@@ -9,7 +9,6 @@ import Layout from "@theme/Layout";
 import MDXContent from "@theme/MDXContent";
 import TOC from "@theme/TOC";
 import { Hero } from "../../components/Hero";
-import { Features } from "../../components/Features";
 
 import styles from "./styles.module.css";
 import Tones from "../../components/Tones";
@@ -18,8 +17,6 @@ function renderCustomBlock(block, index) {
   switch (block._template) {
     case "hero":
       return <Hero data={block} index={index} key={index} />;
-    case "features":
-      return <Features data={block} index={index} key={index} />;
     default:
       return null;
   }
