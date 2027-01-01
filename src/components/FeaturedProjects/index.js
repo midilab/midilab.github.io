@@ -2,6 +2,7 @@ import React from 'react';
 import Link from '@docusaurus/Link';
 import { ArrowRight } from 'lucide-react';
 import { Pattern } from '../Pattern';
+import Downloads from '../Downloads';
 import styles from './index.module.css';
 
 const builders = [
@@ -21,7 +22,10 @@ export default function FeaturedProjects() {
             The 303 for everyone: a free TB-303 clone with mods from its community, an AI overdrive
             trained on real pedals and amps, and an acid sequencer inside.
           </p>
-          <p>Open source, for Windows, macOS and Linux. More than 68,000 downloads.</p>
+          <p>
+            Open source, for Windows, macOS and Linux.{' '}
+            <Downloads repo="midilab/jc303" atLeast={68000} />
+          </p>
           <Link className="button button--lg" to="/jc303">
             Download JC-303 <ArrowRight className="icon-sm" />
           </Link>
