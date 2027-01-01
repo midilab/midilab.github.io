@@ -1,0 +1,1968 @@
+diff --git a/docs/index.mdx b/docs/index.mdx
+index 357ec42..5164657 100644
+--- a/docs/index.mdx
++++ b/docs/index.mdx
+@@ -14,16 +14,16 @@ Open hardware designs, modular firmware libraries, and free DSP plugins — all
+   title="Hardware — Sequencers"
+   animated
+   cards={[
++    {
++      title: 'Aciduino V2',
++      content: 'Sequencer with mono, poly and drum tracks, OLED, generators and live effects. With the manual of the new interface.',
++      to: '/docs/sequencer/aciduino-v2/',
++    },
+     {
+       title: 'Aciduino V1',
+       content: '2-track TB-303 step sequencer with generative engine, MIDI control, and clock sync.',
+       to: '/docs/sequencer/aciduino-v1/',
+     },
+-    {
+-      title: 'Aciduino V2',
+-      content: '16-track TB-303/808 sequencer with OLED, generative engine, Euclidean drums, and modular I/O.',
+-      to: '/docs/sequencer/aciduino-v2/',
+-    },
+   ]}
+ />
+ 
+@@ -41,6 +41,11 @@ Open hardware designs, modular firmware libraries, and free DSP plugins — all
+       content: 'Driver and UI framework for buttons, pots, encoders, OLED, MIDI, and storage. Built for modular hardware expandability.',
+       to: '/docs/libraries/uctrl/',
+     },
++    {
++      title: 'µLink',
++      content: 'Protocol and library to build an instrument out of separate modules: parameters, events and clock sync over one cable.',
++      to: '/docs/libraries/ulink/',
++    },
+     {
+       title: 'µMODULAR',
+       content: 'KiCad schematic library and tested PCB modules for custom MIDI controllers. Reuse schematics or build ready-to-use boards.',
+diff --git a/docs/libraries/uctrl/index.mdx b/docs/libraries/uctrl/index.mdx
+index a4472a0..09ce42a 100644
+--- a/docs/libraries/uctrl/index.mdx
++++ b/docs/libraries/uctrl/index.mdx
+@@ -54,6 +54,7 @@ With uCtrl, you can achieve realtime-like functionality within the Arduino/Platf
+ | [STORAGE](#storage) | — | EEPROM / SD card |
+ | [RAM](#ram) | — | External SRAM (23LC1024) |
+ | [PAGE](#page) | — | UI page/component framework |
++| [LINK](#link) | — | Remote uMODULAR modules over I²C (uLink) |
+ 
+ ---
+ 
+@@ -577,3 +578,65 @@ void loop() {
+ ```
+ 
+ The PAGE module is designed to work alongside AIN, DIN, and OLED to create complete interactive interfaces. Components handle their own state, rendering, and input routing automatically within uCtrl's event system.
++
++
++---
++
++## LINK
++
++Use pads, LEDs, CV and gates that live on other boards, over one cable, with [µLink](/docs/libraries/ulink/). To your app, a module is a list of parameters that you set and get.
++
++It is on the [`develop` branch](https://github.com/midilab/uCtrl/tree/develop), and it has not run on real hardware yet. LINK is off by default: uncomment `USE_LINK_MODULE` in `uCtrl.h`, or set it as a build flag on PlatformIO.
++
++```c
++#define USE_LINK_MODULE
++```
++
++**Arduino Sketch**
++
++```cpp
++#include <Arduino.h>
++#include <Wire.h>
++#include "src/uCtrl/uCtrl.h"
++
++#define I2C_A_SYNC 15
++#define I2C_B_IRQ  16
++
++// link ids: the order of the plug() calls
++enum { GATES, STRIP };
++
++// a module changed one of its parameters. runs from uCtrl.run()
++void onParam(uint8_t link, uint8_t param, uint16_t value)
++{
++  if (link == STRIP && param < STRIP_BUTTON + STRIP_COUNT) {
++    uint8_t button = param - STRIP_BUTTON;
++    uCtrl.link->setParam(STRIP, STRIP_LED + button, value ? 255 : 0);
++    uCtrl.link->setParam(GATES, GATE16_GATE + (button & 15), value);
++  }
++}
++
++void setup()
++{
++  // pins, clock and timeout are yours
++  Wire.begin(17, 18, 400000);
++  Wire.setTimeOut(20);
++  Wire1.begin(8, 9, 400000);
++  Wire1.setTimeOut(20);
++
++  uCtrl.initLink();
++  uCtrl.link->addBus(&Wire, I2C_A_SYNC, LINK_SYNC);
++  uCtrl.link->addBus(&Wire1, I2C_B_IRQ, LINK_IRQ);
++  uCtrl.link->plug(LINK_GATE16);
++  uCtrl.link->plug(LINK_TRACK_STRIP);
++  uCtrl.link->setCallback(onParam);
++
++  uCtrl.init();
++}
++
++void loop()
++{
++  uCtrl.run();
++}
++```
++
++See *Link* in the [µCtrl README](https://github.com/midilab/uCtrl/blob/develop/README.md#link) for exact timing with the clock, and to write the firmware of a module.
+diff --git a/docs/libraries/ulink/index.mdx b/docs/libraries/ulink/index.mdx
+new file mode 100644
+index 0000000..b1e302e
+--- /dev/null
++++ b/docs/libraries/ulink/index.mdx
+@@ -0,0 +1,230 @@
++---
++title: uLink
++description: Protocol and library to build an instrument out of separate modules over I²C — parameters, events, clock sync and firmware updates for uMODULAR v2
++tags:
++  - uLink
++  - uMODULAR
++  - I2C
++  - Protocol
++  - Library
++  - Arduino
++  - DIY
++pagination_next: null
++pagination_prev: null
++---
++
++# uLink
++
++Build an instrument out of separate boards. A **brain** runs your app, and each **module** — pads, LEDs, CV, gates — has a small microcontroller of its own. uLink is the protocol and the library that makes them one device, over a 5-pin cable.
++
++```cpp
++// which module, which parameter, value
++uLink.setParam(CV, CV16_OUT + 3, pitch);
++uint16_t held = uLink.getParam(STRIP, STRIP_BUTTON + 5);
++```
++
++![A brain with two buses: CV and gate modules on I2C-A, pads on I2C-B](/img/ulink/ulink-bus.svg)
++
++:::caution Early version
++uLink is a **v0.2 draft**. It is tested on a simulated bus, and it has not run on real hardware yet. The protocol can still change.
++:::
++
++- **Repository:** [github.com/midilab/uLink](https://github.com/midilab/uLink/tree/develop), on the `develop` branch
++- **Protocol:** [PROTOCOL.md](https://github.com/midilab/uLink/blob/develop/PROTOCOL.md)
++- **Modules:** [MODULES.md](https://github.com/midilab/uLink/blob/develop/MODULES.md)
++
++---
++
++## Features
++
++- **Parameters** — a module is a list of up to 128 values of 16 bits, with names
++- **Never waits** — `setParam()` and `getParam()` return at once, so they are fine inside a clock callback
++- **Events** — a module tells what changed, and when. An idle bus costs nothing
++- **On the clock** — CVs and gates of all the modules change together, on the same pulse
++- **No addresses to configure** — the brain finds the modules and gives each one its address
++- **Nothing gets lost** — a module that restarts gets its values and the clock position back
++- **Firmware updates** — the brain can update a module over the same cable
++- **Portable** — the core is C99, with no allocation and no dependencies
++
++## The cable
++
++| Pin | Signal | |
++|-----|--------|--|
++| 1 | GND | |
++| 2 | +3V3 | power for the modules |
++| 3 | SYNC or IRQ | SYNC: a clock pulse to the modules. IRQ: a module asks to be read |
++| 4 | SDA | |
++| 5 | SCL | |
++
++The connector is a JST-PH 2.0 mm, and modules are chained one after the other. The brain decides what pin 3 is on each port:
++
++| Port | Pin 3 | For |
++|------|-------|-----|
++| **I2C-A** | SYNC | modules that follow the clock: CV and gates |
++| **I2C-B** | IRQ | everything that a player touches: pads, pots, encoders |
++
++---
++
++## Installation
++
++Inside the `src/` folder of your sketch:
++
++```console
++git submodule add -b develop \
++  https://github.com/midilab/uLink.git src/uLink
++```
++
++[µCtrl](/docs/libraries/uctrl/#link) already has it: you only turn on its LINK module.
++
++## Brain on Arduino
++
++For ESP32, RP2040, Teensy and STM32duino. On the ESP32 every bus has its own task. On the others `run()` does the transfers, so call it often.
++
++```cpp
++#include <Arduino.h>
++#include <Wire.h>
++#include "src/uLink/hal/arduino/ULinkArduino.hpp"
++#include "src/uLink/modules/track_strip.h"
++#include "src/uLink/modules/gate16.h"
++
++ulink::Link uLink;
++enum { GATES, STRIP };                    // link ids: the order of the plug() calls
++
++// a module changed one of its parameters. runs from uLink.run()
++void onParam(uint8_t id, uint8_t param, uint16_t value)
++{
++  if (id == STRIP && param < STRIP_BUTTON + STRIP_COUNT) {
++    uint8_t button = param - STRIP_BUTTON;
++    uLink.setParam(STRIP, STRIP_LED + button, value ? 255 : 0);
++    uLink.setParam(GATES, GATE16_GATE + (button & 15), value);
++  }
++}
++
++void setup()
++{
++  Wire.begin();                           // pins, clock and a finite timeout are yours
++  Wire.setClock(400000);
++  Wire1.begin();
++  Wire1.setClock(400000);
++
++  uLink.addBus(&Wire, 15, LINK_SYNC);     // pin 3 is SYNC: an output
++  uLink.addBus(&Wire1, 16, LINK_IRQ);     // pin 3 is IRQ. Without a pin the bus is polled
++  uLink.plug(LINK_GATE16);                // on whichever bus it is
++  uLink.plug(LINK_TRACK_STRIP);
++  uLink.setCallback(onParam);
++  uLink.init();                           // finds the modules
++}
++
++void loop()
++{
++  uLink.run();
++}
++```
++
++- Two modules of one type: call `plug()` twice.
++- A missing module keeps its id and gets its values when it appears. `scan()` finds one that was plugged in later.
++
++## Module on Arduino
++
++The same class and the same calls. Its only link is the brain.
++
++```cpp
++#include <Arduino.h>
++#include <Wire.h>
++#include "src/uLink/hal/arduino/ULinkArduino.hpp"
++#include "src/uLink/modules/track_strip.h"
++
++ulink::Link uLink;
++const uint8_t BUTTON_PINS[4] = { 2, 3, 4, 6 };
++const uint8_t LED_PINS[4]    = { 7, 8, 9, 10 };
++
++// the brain set a parameter
++void onParam(uint8_t, uint8_t param, uint16_t value)
++{
++  if (param >= STRIP_LED && param < STRIP_LED + 4)
++    digitalWrite(LED_PINS[param - STRIP_LED], value ? HIGH : LOW);
++}
++
++void setup()
++{
++  for (uint8_t i = 0; i < 4; i++) {
++    pinMode(BUTTON_PINS[i], INPUT_PULLUP);
++    pinMode(LED_PINS[i], OUTPUT);
++  }
++  uLink.beModule(&Wire, 5, LINK_TRACK_STRIP);   // 5: the pin on bus pin 3
++  uLink.setCallback(onParam);
++  uLink.init();                                 // answers from here on. No Wire.begin()
++}
++
++void loop()
++{
++  uLink.run();
++  for (uint8_t i = 0; i < 4; i++)               // only a change is sent
++    uLink.setParam(LINK_BRAIN, STRIP_BUTTON + i, digitalRead(BUTTON_PINS[i]) == LOW);
++}
++```
++
++The README has examples for [Linux](https://github.com/midilab/uLink/blob/develop/README.md#brain-on-linux-raspberry-pi) and for [any other microcontroller](https://github.com/midilab/uLink/blob/develop/README.md#module-on-any-mcu).
++
++## On the clock
++
++With [µClock](/docs/libraries/uclock/), set at each tick what plays on the next one. The pulse on pin 3 fires all the modules at the same moment, however busy the bus is:
++
++```cpp
++// uClock callback, once per tick
++void onTick(uint32_t tick)
++{
++  digitalWrite(SYNC_PIN, HIGH);                      // first of all: this is the moment of the tick
++  uLink.tick(tick);
++  uLink.setParam(CV, CV16_OUT, nextPitch(tick + 1));  // what plays at the next tick
++  uLink.setParam(GATES, GATE16_ALL, nextGates(tick + 1));
++  digitalWrite(SYNC_PIN, LOW);                       // high for at least 2 us
++}
++```
++
++Call `uLink.clock(true, 96, 0)` before you start the clock, and `uLink.clock(false)` when it stops.
++
++---
++
++## Modules
++
++| Module | What it has | Port |
++|--------|-------------|------|
++| `track_strip` | 24 buttons and 24 LEDs | I2C-B |
++| `gate16` | 16 gate outputs | I2C-A |
++| `cv16` | 16 CV outputs | I2C-A |
++| `cv8gate8` | 8 CV and 8 gate outputs | I2C-A |
++
++These are drafts until the firmware of each module is ready.
++
++### Your own module
++
++One header describes the module for the brain and for its own firmware. You don't change uLink:
++
++```c
++#ifndef MY_LFO_H
++#define MY_LFO_H
++#include "../src/ulink.h"
++
++enum {
++	LFO_RATE = 0,   /* 0..3: 0.01 Hz steps */
++	LFO_OUT = 8,    /* 8..11: signed, waits for SYNC */
++	LFO_KNOB = 16   /* 16..19: position 0..1023 */
++};
++static const ulink_desc_t my_lfo_params[] = {
++	/* first id, count, type, flags, min, max, name (up to 8 letters) */
++	{ LFO_RATE, 4, ULINK_T_U16, ULINK_P_R | ULINK_P_W, 0, 5000, "rate" },
++	{ LFO_OUT, 4, ULINK_T_S16, ULINK_P_R | ULINK_P_W | ULINK_P_SYNC, 0x8000, 0x7FFF, "out" },
++	{ LFO_KNOB, 4, ULINK_T_U16, ULINK_P_R | ULINK_P_NOTIFY | ULINK_P_NOTIFY_ON, 0, 1023, "knob" }
++};
++/* vendor, module_type, parameters, number of groups, then the gate mask or three zeros */
++static const ulink_contract_t LINK_MY_LFO = { 0x8000, 0x0001, my_lfo_params, 3, 0, 0, 0 };
++#endif
++```
++
++Vendor ids from `0x8000` to `0xFFFE` are free for your own projects.
++
++## Support
++
++- [GitHub Issues](https://github.com/midilab/uLink/issues)
++- [Discord](https://discord.gg/EzbaPqwCJG)
+diff --git a/docs/libraries/umodular/index.mdx b/docs/libraries/umodular/index.mdx
+index 0b970ce..21da7d6 100644
+--- a/docs/libraries/umodular/index.mdx
++++ b/docs/libraries/umodular/index.mdx
+@@ -220,18 +220,19 @@ Base shield compatible with Arduino Mega, Micro, and Mini 5V boards. Provides po
+ 
+ ## Firmware Libraries
+ 
+-µMODULAR hardware pairs with two firmware libraries built for Arduino (PlatformIO):
++µMODULAR hardware pairs with these firmware libraries built for Arduino (PlatformIO):
+ 
+ - [**µClock**](/docs/libraries/uclock/) — BPM-accurate clock generator using hardware interrupts
+ - [**µCtrl**](/docs/libraries/uctrl/) — Driver layer and UI framework for all µMODULAR modules
++- [**µLink**](/docs/libraries/ulink/) — Protocol between a brain and its modules, for µMODULAR v2
+ 
+-Both support AVR (ATmega168/328/16u4/32u4/2560) and ARM (ESP32, SAMD21, Teensy) architectures.
++µClock and µCtrl support AVR (ATmega168/328/16u4/32u4/2560) and ARM (ESP32, SAMD21, Teensy) architectures.
+ 
+ ## Applications
+ 
+ Real-world projects built with µMODULAR:
+ 
+-- **Aciduino V2** — 16-track Roland-inspired step sequencer
++- **Aciduino V2** — Roland-inspired step sequencer with mono, poly and drum tracks
+ - **Atari 2600 MIDI Station** — Live sequencer and MIDI controller
+ - **Oberheim Matrix Controller** — Commercial controller with arpeggiator (by Alpes Machines)
+ - Various community projects: gesture sequencers, drum synths, looper pedals
+diff --git a/docs/sequencer/aciduino-v2/index.mdx b/docs/sequencer/aciduino-v2/index.mdx
+index 7622589..09e0756 100644
+--- a/docs/sequencer/aciduino-v2/index.mdx
++++ b/docs/sequencer/aciduino-v2/index.mdx
+@@ -1,11 +1,12 @@
+ ---
+ title: Aciduino V2
+-description: Multi-architecture TB-303 / TR-808 step sequencer with OLED display, 16 tracks, generative engine, and Euclidean drums — built on uMODULAR
++description: Multi-architecture step sequencer with mono, poly and drum tracks, OLED display, generators and live effects — a TB-303 / TR-808 clone built on uMODULAR
+ tags:
+   - Aciduino
+   - TB-303
+   - TR-808
+   - Step Sequencer
++  - Polyphonic
+   - MIDI
+   - DIY
+   - uMODULAR
+@@ -15,212 +16,131 @@ pagination_prev: null
+ 
+ # Aciduino V2
+ 
+-A multi-architecture **Roland TB-303 and TR-808 step sequencer clone** built for live performance. Up to 16 tracks, OLED display, pattern/mute grid, and a modular design that lets you plug in more controls, MIDI, or CV/Gate interfaces.
++A multi-architecture **step sequencer built for live performance**. It started as a clone of the Roland TB-303 and TR-808 sequencers and now has poly tracks too, with an OLED display, generators, pattern and mute control, and a modular design that lets you plug in more controls or MIDI ports.
+ 
+ Aciduino V2 is the first official [uMODULAR](https://github.com/midilab/uMODULAR) app, leveraging [uCtrl](https://github.com/midilab/uCtrl) drivers and [uClock](https://github.com/midilab/uClock) for precise timing.
+ 
+-![Aciduino V2 on protoboard](https://raw.githubusercontent.com/midilab/aciduino/master/v2/hardware/imgs/aciduino_v2_teensy_bb.jpg)
+-
+----
+-
+-## Features
+-
+-- **Up to 16 tracks** — mix TB-303 and TR-808 tracks freely
+-- **303 step sequencer** with rest, tie, glide, accent, per-step pitch/octave
+-- **808 drum sequencer** with voice, note, roll per step
+-- **OLED display** — real-time access to all parameters
+-- **Generative engine** — harmonized 303 lines + Euclidean algorithm for drums
+-- **MIDI controller** — 16 assignable CCs per track
+-- **Pattern grid** — mute/unmute tracks or voices, save/load scenes
+-- **Multi-architecture** — Arduino Mega, Teensy ≥ 3.2, ESP32
+-- **Modular I/O** — extend with more pots, buttons, MIDI, or CV/Gate
+-
+----
+-
+-## Supported Platforms
+-
+-| Platform | Port file to uncomment |
+-|----------|----------------------|
+-| Arduino Mega | `#include "src/ports/avr/mega.h"` |
+-| Teensy (protoboard) | `#include "src/ports/teensy/protoboard.h"` |
+-| Teensy (uOne) | `#include "src/ports/teensy/uone.h"` |
+-| ESP32 WROOM | `#include "src/ports/esp32/wroom.h"` |
+-| ESP32 + Ext1 | `#include "src/ports/esp32/wroom-ext1.h"` |
+-| Midilab Mega | `#include "src/ports/avr/midilab_mega.h"` |
+-
+-![Aciduino V2 Mega](https://raw.githubusercontent.com/midilab/aciduino/master/v2/hardware/imgs/aciduino_v2-avr_mega_bb.png)
+-![Aciduino V2 ESP32](https://raw.githubusercontent.com/midilab/aciduino/master/v2/hardware/imgs/aciduino_v2-esp32_bb.png)
+-
+----
+-
+-## Download
+-
+-**Recommended:** Download the latest release pack named `aciduino-v2_xxx.zip` from the [Releases page](https://github.com/midilab/aciduino/releases).
+-
+-For the latest development version, clone the repository with submodules:
+-
+-```console
+-git clone https://github.com/midilab/aciduino.git
+-cd aciduino/
+-git submodule update --init --recursive
+-```
+-
+-Open `v2/AciduinoV2/AciduinoV2.ino` and uncomment the port file for your platform.
+-
+-## Getting Started
+-
+-1. **Build** your device following the [assembly guide](https://github.com/midilab/aciduino/tree/master/v2#assembly)
+-2. **Download** the latest [software release](https://github.com/midilab/aciduino/releases)
+-3. **Configure** your hardware in `AciduinoV2/0_hardware_setup.ino`
+-4. **Tweak** sequencer defaults in `AciduinoV2/src/sequencer/setup.h`
++<div className="screens">
++  <img src="/img/aciduino/screens/step.png" alt="Step page of a mono track" width="544" height="288" />
++  <img src="/img/aciduino/screens/perform.png" alt="Perform page with live effects and mutes" width="544" height="288" />
++</div>
+ 
+ ---
+ 
+ ## User Interface
+ 
+-![Aciduino V2 interface](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/cheatsheet.png)
+-
+-### Controls
++| | Boards | Manual |
++|--|--------|--------|
++| **8 pages**, new in v2.1 | uONE and ESP32 | [User Interface](./interface.mdx) |
++| **5 pages**, legacy | all boards with v2.0.0; Mega and Teensy protoboard with v2.1 | [Legacy Interface](./legacy-interface.mdx) |
+ 
+-| Control | Description |
+-|---------|-------------|
+-| **Nav buttons** (4 rightmost) | UP, DOWN, LEFT, RIGHT — navigate page elements. Selected element blinks |
+-| **Function buttons** (2 upper) | Context-sensitive actions shown at the bottom of the display |
+-| **Generic buttons** (2 lower) | Decrement / increment the selected element's value |
+-| **Pot** | Value changer — works on most elements alongside generic buttons |
+-| **Shift** (bottom left) | Hold while pressing another button for alternate functions |
+-| **Transport** (middle left) | Start / stop the sequencer |
++Hold **SHIFT** and press one of the first 8 pads to open a page, or one of the last 8 to select a track:
+ 
+-### Navigation Shortcuts
++| Pad | Page | What for |
++|-----|------|----------|
++| 1 | [STEP](./interface.mdx#1-step) | write the pattern, step by step |
++| 2 | [KEYS](./interface.mdx#2-keys) | play the track, and record it |
++| 3 | [TRACK](./interface.mdx#3-track) | everything about the selected track, and its 16 MIDI controls |
++| 4 | [GENERATE](./interface.mdx#4-generate) | acid and euclidean patterns |
++| 5 | [PATTERN](./interface.mdx#5-pattern) | change, copy and chain patterns |
++| 6 | [PERFORM](./interface.mdx#6-perform) | live effects and mutes |
++| 7 | | reserved |
++| 8 | [SETUP](./interface.mdx#8-setup) | session, clock, shuffle, rec input |
+ 
+-| Command | Action |
+-|---------|--------|
+-| Shift + Nav UP/DOWN | Change page |
+-| Shift + Nav LEFT/RIGHT | Change subpage |
+-| Shift + Generic 1 | Previous track |
+-| Shift + Generic 2 | Next track |
+-| Pot | Change notes |
+-| Shift + Pot | Change octave (303) or voice config (808) |
+-
+-### OLED Layout
+-
+-- **Header bar** — Track number (T1–T5) and type (303/808), page name + subpage, clock source, tempo (40–180)
+-- **Subpage display** — the active editing grid
+-- **Function labels** — shows the action for each function button
++Boards without pads have the same pages, with a cursor on the screen.
+ 
+ ---
+ 
+-## System Page
+-
+-Common parameters that apply to all tracks.
+-
+-| Parameter | Description | Controls |
+-|-----------|-------------|----------|
+-| **Tempo** | uClock BPM from 40 to 180 | pot = coarse, F1 = rec, F2 = play, generic = fine |
+-| **Clock** | Clock source: internal, MIDI1, or MIDI2 | pot / generic |
+-| **Shuffle** | Groove on/off | pot / generic |
+-| **Sig.** | Swing signature (54, 58, 62, 68, 71%) | pot / generic |
+-| **Rec** | Record input source: MIDI1 or MIDI2 | pot / generic |
+-| **Mode** | Record mode: real-time or step | pot / generic |
+-| **Session** | Save/load to EEPROM or SD card | pot = storage, F1 = load, F2 = save |
+-| **Track out** | MIDI output port per track | pot / generic |
+-
+----
+-
+-## Sequencer Page
+-
+-Edit the track's sequence step by step. Parameters differ between 303 and 808 tracks.
+-
+-### Common
++## New in v2.1
+ 
+-| Parameter | Description |
+-|-----------|-------------|
+-| **Length** | Number of steps (303: 0–max from setup.h, 808: 0–64, each voice can have different length) |
+-| **Shift** | Offset the entire sequence forward or backward |
++:::info Where to find it
++v2.1 is on the [`develop` branch](https://github.com/midilab/aciduino/tree/develop). The last release is still v2.0.0.
++:::
+ 
+-### 303 Sequencer
++- **Poly tracks** — chords on each step, played live or written. Turning a step on or off changes the whole chord
++- **Any mix of tracks** — 8 tracks, and each one can be mono, poly or drum. It starts with 4 mono, 2 poly and 2 drum tracks
++- **Interface in 8 pages** — for uONE and ESP32
++- **Live effects** — loop, roll, fill, octave, reverse and drop, while you hold a pad. Your pattern is never changed
++- **Pattern changes in time** — now, or on the next beat, bar or end. Change only some tracks, or chain up to 16 patterns
++- **Longer tracks** — see the [limits of each board](#limits)
++- **SD card** — sessions with up to 255 patterns
++- **Smoother live recording** — each note goes to its closest step, and keeps its length
++- **Open to your own tracks** — the sequencer is now a library, [uStepSeq](https://github.com/midilab/aciduino/tree/develop/v2/AciduinoV2/src/uStepSeq). A new track type or generator is one small file
+ 
+-![303 Sequencer](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PageSeqr303.png)
+-
+-| Element | Description |
+-|---------|-------------|
+-| **Tune** | Set the tonic note (off, C1–B1) |
+-| **Transpose** | Transpose the entire sequence |
+-| **Bar selector** | Top bar — each division is a 16-step bar. Bold = playing, blinking = editing |
+-| **Step selector** | Grid of steps. Rest (small square) or gated (bold). Label shows step note/octave. Blinking outline = editing, moving outline = playing |
+-
+-- Default velocity: 70, accent velocity: 127 (configurable in `setup.h`)
+-- Pot = select pitch, Shift + pot = select octave
+-- F1 = accent, F2 = slide (gated) or tie (rest)
+-- Generic buttons = trigger step on/off
+-
+-### 808 Sequencer
+-
+-![808 Sequencer](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PageSeqr808.png)
+-
+-| Parameter | Description |
+-|-----------|-------------|
+-| **Voice** | Set the drum voice |
+-| **Note** | Set the drum part MIDI note number |
+-| **Roll** | Set the roll type |
++## Features
+ 
+-- Pot = change note, Shift + pot = change drum voice
++- **Mono tracks** with rest, tie, slide, accent, and pitch per step, as on the TB-303
++- **Drum tracks** with 11 parts, accent and rolls per step, as on the TR-808
++- **Poly tracks** (v2.1)
++- **Generators** — acid lines with harmonizer, and euclidean rhythms for drums
++- **MIDI controller** — 16 assignable CCs per track
++- **Mutes** — tracks and drum parts, with 4 sets of mutes in each pattern
++- **Shuffle** and external MIDI clock
++- **Multi-architecture** — Arduino Mega, Teensy ≥ 3.2, ESP32
++- **Modular I/O** — extend with more pots, buttons or MIDI
+ 
+ ---
+ 
+-## Generator Page
++## Supported Platforms
+ 
+-Generate automatic sequences. Fill percentage affects the next generated sequence only.
++Uncomment only one port on `v2/AciduinoV2/AciduinoV2.ino`:
+ 
+-| Parameter | Description |
+-|-----------|-------------|
+-| **Fill** | Percentage of activated steps (affects next generation only) |
++| Platform | Port file to uncomment | Interface in v2.1 |
++|----------|----------------------|-----------|
++| Teensy (uONE) | `#include "src/ports/teensy/uone.h"` | 8 pages |
++| ESP32-S3 | `#include "src/ports/esp32/s3.h"` | 8 pages |
++| ESP32 WROOM | `#include "src/ports/esp32/wroom.h"` | 8 pages |
++| ESP32 + Ext1 | `#include "src/ports/esp32/wroom-ext1.h"` | 8 pages |
++| Teensy (protoboard) | `#include "src/ports/teensy/protoboard.h"` | legacy |
++| Arduino Mega | `#include "src/ports/avr/mega.h"` | legacy |
++| Midilab Mega | `#include "src/ports/avr/midilab_mega.h"` | legacy |
+ 
+-### 303 Generator
++The ESP32-S3 port is new in v2.1.
+ 
+-![303 Generator](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PageGene303.png)
++![Aciduino V2 Mega](https://raw.githubusercontent.com/midilab/aciduino/master/v2/hardware/imgs/aciduino_v2-avr_mega_bb.png)
++![Aciduino V2 ESP32](https://raw.githubusercontent.com/midilab/aciduino/master/v2/hardware/imgs/aciduino_v2-esp32_bb.png)
+ 
+-- **Tune** — set the tonic note
+-- **Transpose** — transpose the generated sequence
++### Limits
+ 
+-### 808 Generator
++With v2.1:
+ 
+-![808 Generator](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PageGene808.png)
++| Board | Steps per track | Notes of the pattern that plays |
++|-------|-----------------|------------------------------|
++| ESP32-S3, Teensy 3.6, Teensy 4 | 1024 | 21845 |
++| ESP32 | 512 | 6826 |
++| Other 32 bit boards | 256 | 3413 |
++| Arduino Mega | 64 | 170 |
+ 
+-- Pot = change voice
+-- Shift + pot = change voice config (MIDI CC or CV port)
++All the tracks share these notes, and empty steps are free.
+ 
+ ---
+ 
+-## Pattern Page
+-
+-Performance-oriented page for muting, saving, and loading patterns.
++## Download
+ 
+-![Pattern Page](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PagePtrn.png)
++**Recommended:** Download the latest release pack named `aciduino-v2_xxx.zip` from the [Releases page](https://github.com/midilab/aciduino/releases).
+ 
+-| Control | Action |
+-|---------|--------|
+-| F1 | Copy pattern |
+-| F2 | Select all |
+-| Shift + F1 | Save pattern as |
+-| Shift + F2 | Save pattern |
+-| Generic 1 | Play selected pattern |
+-| Generic 2 | Play selected scene |
++For v2.1, clone the `develop` branch with its submodules:
+ 
+----
++```console
++git clone -b develop https://github.com/midilab/aciduino.git
++cd aciduino/
++git submodule update --init --recursive
++```
+ 
+-## MIDI Page
++## Getting Started
+ 
+-Assign and tweak up to 16 MIDI CCs per track. Labels and CC numbers vary between 303 and 808 tracks.
++1. **Build** your device following the [assembly guide](https://github.com/midilab/aciduino/tree/master/v2#assembly)
++2. **Download** the software
++3. **Choose** your board on `AciduinoV2.ino`. Pins, MIDI ports and controls are in its port file, on `src/ports`
++4. **Learn** the pages with the [manual](./interface.mdx)
+ 
+-![MIDI 303](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PageMidi303.png)
+-![MIDI 808](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PageMidi808.png)
++### SD card
+ 
+-CCs are sent on the selected track's MIDI channel. To change CC mappings, edit `AciduinoV2/page_midi.ino`:
++With a microSD card (up to 32 GB, FAT32) Aciduino keeps its sessions there. Without one, ESP32 boards keep the patterns in their flash, and the other boards in the EEPROM. Everything is in the `/ACIDUINO` folder of the card: copy it to have a backup.
+ 
+-```cpp
+-midiControllerComponent.set303Control("filter", 74);
+-```
++:::caution Updating from an older version
++The first boot of v2.1 converts your patterns to the new format. Save the `/ACIDUINO` folder before it, and keep the board on until it is done.
++:::
+ 
+ ---
+ 
+@@ -239,31 +159,26 @@ For detailed instructions, see the [assembly guide](https://github.com/midilab/a
+ 
+ ---
+ 
+-## uMODULAR uOne
++## uONE
+ 
+-A dedicated uMODULAR hardware board for Aciduino V2, coming soon.
++An open uMODULAR board for many firmwares, as a desktop instrument and as a Eurorack module. Aciduino is its first official firmware. It is [coming soon to the shop](/shop).
+ 
+-![uOne front](https://raw.githubusercontent.com/midilab/aciduino/master/v2/hardware/imgs/uone_umodular.jpg)
+-![uOne back](https://raw.githubusercontent.com/midilab/aciduino/master/v2/hardware/imgs/uone_back.jpeg)
++![uONE desktop, computer render](/img/uone/uone-desktop.webp)
+ 
+ ---
+ 
+ ## Configuration
+ 
+-- **`AciduinoV2/0_hardware_setup.ino`** — select your microcontroller and pin mappings
+-- **`AciduinoV2/src/sequencer/setup.h`** — adjust sequencer defaults (max steps, velocity, accent, etc.)
++- **`AciduinoV2/src/ports/`** — pins, MIDI ports, controls and interface of each board
++- **`AciduinoV2/src/sequencer/setup.h`** — sequencer limits and defaults
+ 
+ ## Dependencies
+ 
+ - [uClock](https://github.com/midilab/uClock) — BPM clock generator
+ - [uCtrl](https://github.com/midilab/uCtrl) — hardware abstraction and interface library
+-- [uMODULAR](https://github.com/midilab/uMODULAR) — modular app framework
+-
+-All included as git submodules — run `git submodule update --init --recursive` after cloning.
+-
+-## Cheatsheet
++- [uMODULAR](https://github.com/midilab/uMODULAR) — hardware modules and schematics
+ 
+-![Cheatsheet](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/cheatsheet.png)
++uClock and uCtrl are git submodules: run `git submodule update --init --recursive` after cloning.
+ 
+ ## Support
+ 
+diff --git a/docs/sequencer/aciduino-v2/interface.mdx b/docs/sequencer/aciduino-v2/interface.mdx
+new file mode 100644
+index 0000000..f844072
+--- /dev/null
++++ b/docs/sequencer/aciduino-v2/interface.mdx
+@@ -0,0 +1,419 @@
++---
++title: User Interface
++description: Manual of the Aciduino V2.1 interface. 8 pages, 16 pads, one encoder - step, keys, track, generate, pattern, perform and setup.
++tags:
++  - Aciduino
++  - Step Sequencer
++  - Interface
++  - MIDI
++pagination_next: null
++pagination_prev: null
++---
++
++# Aciduino in 8 pages
++
++:::info New in v2.1
++This interface is on the [`develop` branch](https://github.com/midilab/aciduino/tree/develop) and it is not
++in a release yet. With v2.0.0, a Mega or a protoboard build, read the
++[legacy interface](./legacy-interface.mdx).
++:::
++
++One page for each thing that you do, and the same controls on all of them: 16 pads,
++an encoder (or a pot), a d-pad, two keys named by the screen, REC and PLAY.
++
++| Pad | Page | What for | Second screen |
++|-----|------|----------|---------------|
++| 1 | [STEP](#1-step) | write the pattern, step by step | 4 bars at once |
++| 2 | [KEYS](#2-keys) | play the track, and record it | |
++| 3 | [TRACK](#3-track) | everything about the selected track | its 16 MIDI controls |
++| 4 | [GENERATE](#4-generate) | acid and euclidean patterns | |
++| 5 | [PATTERN](#5-pattern) | change, copy and chain patterns | the chain |
++| 6 | [PERFORM](#6-perform) | live effects and mutes | drum parts and mute sets |
++| 7 | DJ | not here yet, its pad stays dark | |
++| 8 | [SETUP](#8-setup) | session, clock, shuffle, rec input | |
++
++It is used by the uONE and by the ESP32 ports of v2.1. Each port has this line:
++
++```c
++// the interface in 8 pages. Comment it to use the one with 5 pages
++#define USE_8_PAGES
++```
++
++With the line commented you have the [legacy interface](./legacy-interface.mdx).
++The Mega and the protoboard ports always use that one.
++
++---
++
++## The controls
++
++```
++      [ ^ ]                          +----------------------+
++  [ < ]   [ > ]    ( encoder )       |                      |
++      [ v ]                          |        screen        |
++                                     |                      |
++  [ T1 ]  [ T2 ]  [ PLAY ]           +----------------------+
++                                     [  1 ] [  2 ] [  3 ] [  4 ]
++  [ SHIFT ]                          [  5 ] [  6 ] [  7 ] [  8 ]
++                                     [  9 ] [ 10 ] [ 11 ] [ 12 ]
++                                     [ 13 ] [ 14 ] [ 15 ] [ 16 ]
++```
++
++| Control | What it does |
++|---------|--------------|
++| **D-pad** | chooses |
++| **Encoder** | changes what is chosen. A fast turn goes further on long values |
++| **Pads** | choose, play or switch, it depends on the page. A 4x4 list on the screen sits as the 4x4 pads do |
++| **Pad held + encoder** | changes what belongs to that pad: a note, a level, the size of a loop |
++| **T1, T2** | their names are on the bottom line of the screen |
++| **PLAY** | play and stop, on every page |
++| **REC** | rec on and off, on every page. On a board with only the PLAY key it is **SHIFT + PLAY** |
++
++### The same buttons on older boards
++
++| Older board | Here |
++|-------------|------|
++| function 1, function 2 | **T1**, **T2** |
++| decrement, increment | **REC**, **PLAY** |
++| pot | does the work of the encoder |
++| uONE with 16 + 8 pads | the 16 pads are the same. The 8 above them: pages 1 to 6, REC, PLAY |
++| no pads | the d-pad moves a cursor and **T2** presses it, see [boards without pads](#boards-without-pads) |
++
++### SHIFT
++
++Hold it and the screen shows the map.
++
++<div className="screens">
++  <img src="/img/aciduino/screens/map.png" alt="Map screen" width="544" height="288" loading="lazy" />
++</div>
++
++| With SHIFT | |
++|------------|--|
++| pads 1–8 | open a page. The same pad again: its second screen |
++| pad 1–8, held | the page is there only while you hold the pad. Mute a track from STEP and you are back |
++| pads 9–16 | select the track 1–8 |
++| encoder | tempo |
++| **T1 held** half a second | **saves** the pattern. A quick press does nothing, so a wrong finger costs nothing |
++| **T2** | **reload**: the saved pattern comes back at once. Destroy it live without fear |
++| PLAY | rec on and off, on boards with pads |
++| up, down / left, right | previous and next page / second screen |
++
++### The screen
++
++The top line always has: page, track and its type, pattern, rec (a dot), play (a
++triangle) and tempo. An `e` in the place of play means that the clock comes from outside.
++
++### The lights
++
++| Light | Meaning |
++|-------|---------|
++| off | empty, or muted |
++| on | there is something, or it is active |
++| blinks | selected, or playing |
++| blinks fast | waits for its moment, like the next bar |
++
++---
++
++## 1. STEP
++
++<div className="screens">
++  <img src="/img/aciduino/screens/step.png" alt="Step screen" width="544" height="288" loading="lazy" />
++  <img src="/img/aciduino/screens/step-drum.png" alt="Step drum screen" width="544" height="288" loading="lazy" />
++</div>
++
++The 16 pads are the 16 steps of one bar. **A quick press turns a step on or off.**
++
++On the screen: full is a note, a line is a tie, the mark above is an accent, joined to
++the next one is a slide, cut in two is a roll. The mark below is the step that plays.
++
++| | Mono and poly tracks | Drum tracks |
++|--|--|--|
++| encoder | LENGTH, SHIFT, TRANSP(ose) | LENGTH, SHIFT, ROLL type |
++| up, down | choose between them, and the line of steps below | the same |
++| left, right | previous and next bar | the same |
++| T1, T2 | one octave down, up | previous, next drum part |
++
++**Hold a step to edit it.** It stays on when you release it. Hold more than one and
++they change together.
++
++<div className="screens">
++  <img src="/img/aciduino/screens/step-held.png" alt="Step held screen" width="544" height="288" loading="lazy" />
++</div>
++
++| With a step held | |
++|--|--|
++| encoder | its note, inside the scale if the track has a root. With SHIFT: one octave. On drums: what you chose, on or off |
++| up, down | choose NOTE, LENGTH or VELOC. On drums: VELOC or ROLL |
++| LENGTH | up to 16 steps, it writes the ties for you |
++| left | clears the step |
++| T1 | accent |
++| T2 | slide. On an empty step after a note: tie. On drums: roll |
++
++With *down* you can also go to the line of steps: left and right move a cursor, and the
++encoder, T1 and T2 work on that step without holding it.
++
++On a poly track a press turns all the notes of the step on or off.
++
++### STEP 2: 4 bars
++
++<div className="screens">
++  <img src="/img/aciduino/screens/step-2.png" alt="Step 2 screen" width="544" height="288" loading="lazy" />
++</div>
++
++The pads are the steps of the chosen bar.
++
++| | |
++|--|--|
++| d-pad | up and down: one bar. Left and right: 4 bars |
++| encoder | length of the track |
++| T1 | LOOP: only this bar plays, on all the tracks. Choose another bar and the loop goes with you. It ends when you leave the page |
++| T2 | DOUBLE: twice the length, with the notes copied to the new half |
++
++---
++
++## 2. KEYS
++
++<div className="screens">
++  <img src="/img/aciduino/screens/keys.png" alt="Keys screen" width="544" height="288" loading="lazy" />
++  <img src="/img/aciduino/screens/keys-drum.png" alt="Keys drum screen" width="544" height="288" loading="lazy" />
++</div>
++
++The pads play the track: 16 notes, or the 11 drum parts. Mono tracks with a root only
++have the notes of their scale, so there are no wrong ones. What the sequencer plays
++lights up too.
++
++| | |
++|--|--|
++| up, down + encoder | OCTAVE, REC mode, SCALE, ROOT. On drums: NOTE of the last part, REC mode |
++| T1, T2 | octave down, up. On drums: note of the part |
++
++**Recording.** Turn REC on, then:
++
++- REC mode `real`, playing: what you play goes to the pattern, on the closest step.
++- REC mode `step`, stopped: each pad writes one step and goes to the next. It starts
++  on the last step that you touched on STEP, and the bottom line shows where it is.
++
++---
++
++## 3. TRACK
++
++Everything that belongs to the selected track, with its type and number on the top
++line. Its handler decides what is there; the same thing is always on the same pad.
++
++<div className="screens">
++  <img src="/img/aciduino/screens/track.png" alt="Track mono screen" width="544" height="288" loading="lazy" />
++  <img src="/img/aciduino/screens/track-drum.png" alt="Track drum screen" width="544" height="288" loading="lazy" />
++</div>
++
++| Pad | | Mono | Poly | Drum |
++|-----|--|:--:|:--:|:--:|
++| 1 | TYPE: mono, poly, drum, and any other handler that is registered | x | x | x |
++| 2 | OUTPUT: MIDI. CV and gate are not ready yet | x | x | x |
++| 3 | PORT of that output | x | x | x |
++| 4 | CHANNEL, only for MIDI | x | x | x |
++| 5 | LENGTH in steps | x | x | x |
++| 6 | SHIFT: moves the pattern in time | x | x | x |
++| 7 | GATE: how much of the step a note sounds | x | x | x |
++| 8 | MUTE. Press again to change it | x | x | x |
++| 9 | VELOC(ity) of normal notes, the level of the track | x | x | x |
++| 10 | ACCENT: velocity of accented notes | x | x | x |
++| 11 | TRANSP(ose) in semitones / PART of the drum | x | x | part |
++| 12 | ROOT: key of the scale, `off` is no scale / NOTE of that part | x | | note |
++| 13 | SCALE, for all the mono tracks / ROLL type | x | | roll |
++| 14 | PT MUTE: mute of that part | | | x |
++
++Press a pad and turn. T1 and T2 are the previous and the next track.
++
++**Changing the type.** Turn on TYPE and nothing happens yet: T2 says CHANGE and T1
++says CANCEL. CHANGE clears the notes of the track, and it only works stopped.
++
++### TRACK 2: MIDI controls
++
++<div className="screens">
++  <img src="/img/aciduino/screens/track-2.png" alt="Track 2 screen" width="544" height="288" loading="lazy" />
++</div>
++
++16 controls of the track, a different set for mono, poly and drum. Press a pad, turn,
++and the CC goes to the port and channel of the track.
++
++On boards with pots T1 is LEARN: move a pot and it takes this control. T2 is CLEAR.
++Without pots they are the previous and the next track.
++
++---
++
++## 4. GENERATE
++
++<div className="screens">
++  <img src="/img/aciduino/screens/generate.png" alt="Generate screen" width="544" height="288" loading="lazy" />
++  <img src="/img/aciduino/screens/generate-drum.png" alt="Generate drum screen" width="544" height="288" loading="lazy" />
++</div>
++
++| Pad | |
++|-----|--|
++| 1–12 | the parameters of the generator |
++| 13 | GEN: which generator, from the ones that can write on this track |
++| 14, 15 | SCALE and ROOT on mono tracks. On drums 14 is the PART to generate |
++| 16 | UNDO: the notes from before the last CLEAR, GENERATE or DOUBLE |
++
++**T1 CLEAR** empties the track. **T2 GENERATE** writes a new pattern: press it until you
++like it, it never stops the music.
++
++---
++
++## 5. PATTERN
++
++<div className="screens">
++  <img src="/img/aciduino/screens/pattern-wait.png" alt="Pattern waiting screen" width="544" height="288" loading="lazy" />
++  <img src="/img/aciduino/screens/pattern-tracks.png" alt="Pattern tracks screen" width="544" height="288" loading="lazy" />
++</div>
++
++Pads 1–8 are the patterns of the bank, pads 9–16 are the tracks.
++
++| | |
++|--|--|
++| a pattern pad | that pattern comes on the next bar. It blinks, and the bottom line counts the beats |
++| the same, held | now, without waiting |
++| tracks held + a pattern | only those tracks change. A line below a track: it is not on the same pattern as the selected one |
++| encoder, d-pad | go through the patterns, also to the other banks |
++| T1 COPY, T2 PASTE | the pattern with the frame. With tracks held, only them |
++| `new` | an empty place. Go to it, write something and save |
++
++- *When* it changes is CHANGE on SETUP: now, beat, bar, or end (of the longest track).
++- A muted track stays muted when the pattern changes.
++- **Save before you change pattern** (SHIFT + T1 held): notes that were not saved are lost.
++
++### PATTERN 2: chain
++
++<div className="screens">
++  <img src="/img/aciduino/screens/pattern-2.png" alt="Chain screen" width="544" height="288" loading="lazy" />
++</div>
++
++Up to 16 patterns, one after the other, and then again from the first. Each one plays
++as long as its longest track. Choose a place and turn to set its pattern; the next place
++appears by itself. T1 takes one out, T2 starts and stops the chain. A pattern chosen by
++hand also stops it. The chain is not saved with the session yet.
++
++---
++
++## 6. PERFORM
++
++<div className="screens">
++  <img src="/img/aciduino/screens/perform.png" alt="Perform screen" width="544" height="288" loading="lazy" />
++</div>
++
++Nothing here changes your patterns: release the pad and it is as it was.
++
++| Pad | While you hold it | Encoder |
++|-----|-------------------|---------|
++| 1, 2 | LOOP 4, LOOP 2: repeats the last steps, always on the beat | 1 to 16 steps |
++| 3, 4 | ROLL16, ROLL32: repeats one step, or half of it | |
++| 5 | FILL: the generator plays over snare and toms | how much |
++| 6 | OCT: one octave up, drums stay | -3 to +3 |
++| 7 | REVERSE: each bar backwards | |
++| 8 | DROP: silence, and it comes back in time | |
++| 9–16 | press: mute of the track 1–8 | hold and turn: its level |
++
++| | |
++|--|--|
++| T1 held + a track | SOLO. Again: the others come back as they were |
++| T2 | MUTE NOW or MUTE BAR. With BAR the mutes that you press blink, and all change together on the next bar |
++| up, down | the 4 mute sets of the pattern |
++
++### PERFORM 2: drum parts
++
++<div className="screens">
++  <img src="/img/aciduino/screens/perform-2.png" alt="Perform 2 screen" width="544" height="288" loading="lazy" />
++</div>
++
++Pads 1–11 mute the parts of the selected drum track, or of the first one. Pads 13–16 are
++the mute sets 1–4: each one remembers the mutes of tracks and parts that you do while it
++is on, and they are saved with the pattern. The mute of a whole drum track is not
++remembered, the ones of its parts are. T1 brings all the parts back, T2 is the same
++as on PERFORM.
++
++---
++
++## 8. SETUP
++
++<div className="screens">
++  <img src="/img/aciduino/screens/setup.png" alt="Setup screen" width="544" height="288" loading="lazy" />
++</div>
++
++| Pad | |
++|-----|--|
++| 1 | SESSION. T1 LOAD, T2 SAVE. The one after the last is `new`, and T1 says NEW. T1 and T2 only work with this pad chosen |
++| 2 | TEMPO, by 0.1 |
++| 3 | CLOCK: internal, or the MIDI port that it follows |
++| 4 | CHANGE: when a pattern changes |
++| 5, 6 | SHUFFLE on and off, and its GROOVE |
++| 7, 8 | REC IN: MIDI port that records. REC: real time or step by step |
++| 9–12 | only to look: saved patterns, memory of the patterns, memory of the notes that play now, free RAM |
++
++A session has tempo, shuffle, tracks, outputs and generators. Patterns are saved apart
++with SHIFT + T1.
++
++---
++
++## Boards without pads
++
++<div className="screens">
++  <img src="/img/aciduino/screens/no-pads-step.png" alt="Step without pads screen" width="544" height="288" loading="lazy" />
++  <img src="/img/aciduino/screens/no-pads-pattern.png" alt="Pattern without pads screen" width="544" height="288" loading="lazy" />
++</div>
++
++The d-pad moves a cursor over the places where the pads would be, and **T2 presses it**:
++hold T2 to hold the pad. The screen always says what T1 and T2 do.
++
++| | T1 | T2 |
++|--|--|--|
++| STEP, on the line of steps | accent, slide, both, none. Or tie | step on and off |
++| KEYS, right to go to the notes | back to the lines | plays the note |
++| PATTERN | copy, then paste | goes to the pattern. On a track: marks it, and the next pattern is only for the marked ones |
++| PERFORM, on an effect | mutes now or on the bar | the effect, while held |
++| PERFORM, on a track | solo | mute |
++| PERFORM 2 | mutes now or on the bar | mute, or the mute set |
++
++- SHIFT + d-pad changes the page, SHIFT + REC and SHIFT + PLAY are the previous and the
++  next track.
++- On STEP the pot has one octave, and with SHIFT it chooses the octave.
++- A board without pot and without encoder uses SHIFT + REC and SHIFT + PLAY to change a
++  value, and the tracks are on T1 and T2 of TRACK.
++
++---
++
++## Where things went
++
++| In the interface with 5 pages | Here |
++|--|--|
++| system: tempo | SHIFT + encoder, or SETUP |
++| system: clock, shuffle, rec input, session, resources | SETUP |
++| system: track type, output, channel | TRACK |
++| sequencer: steps | STEP |
++| sequencer: length, shift, transpose, roll type | STEP or TRACK |
++| sequencer: tune, drum note | TRACK or KEYS |
++| generative: all | GENERATE |
++| pattern: load, copy, paste | PATTERN |
++| pattern: save, and load again | SHIFT + T1 held, SHIFT + T2 |
++| pattern: mute grid | PERFORM and PERFORM 2 |
++| midi: controls and learn | TRACK 2 |
++| track strip: note, step, mute, pattern | KEYS, STEP, PERFORM, PATTERN |
++
++---
++
++## For developers
++
++Everything is in `src/interface/aciduino`:
++
++| File | |
++|------|--|
++| `main.h` | the pages, and which pad opens each one |
++| `surface.hpp` | buttons, lights, the SHIFT map, and `Screen` and `ListScreen` |
++| `live.hpp` | what waits for the bar: patterns, mutes, chain. Also fill and undo |
++| `draw.hpp`, `fonts.h` | drawing helpers |
++| `screens/` | one file per page |
++
++- A new screen is a struct of `Screen`, or of `ListScreen` when it is 16 values: say the
++  name and the value of each pad and you have the rest. Add it to a page on `main.h`.
++- A generator that you register with `addGenerator()` appears on GENERATE by itself, with
++  the parameters of its table. A new handler appears on TYPE of TRACK.
++- Still to come: a handler for internal sound, only for boards that can run it, with its
++  parameters on TRACK, and the DJ page.
+diff --git a/docs/sequencer/aciduino-v2/legacy-interface.mdx b/docs/sequencer/aciduino-v2/legacy-interface.mdx
+new file mode 100644
+index 0000000..1d7ba92
+--- /dev/null
++++ b/docs/sequencer/aciduino-v2/legacy-interface.mdx
+@@ -0,0 +1,179 @@
++---
++title: Legacy Interface
++description: Manual of the first Aciduino V2 interface, with 5 pages - system, sequencer, generator, pattern and MIDI.
++tags:
++  - Aciduino
++  - Step Sequencer
++  - Interface
++pagination_next: null
++pagination_prev: null
++---
++
++# Legacy interface: 5 pages
++
++:::note Which boards use it
++All the boards with **v2.0.0**. With **v2.1** it is the interface of the Arduino Mega and of the Teensy protoboard build.
++The uONE and the ESP32 boards use the [new interface](./interface.mdx). To have this one back on them, comment
++`#define USE_8_PAGES` on the port file.
++:::
++
++![Aciduino V2 interface](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/cheatsheet.png)
++
++### Controls
++
++| Control | Description |
++|---------|-------------|
++| **Nav buttons** (4 rightmost) | UP, DOWN, LEFT, RIGHT — navigate page elements. Selected element blinks |
++| **Function buttons** (2 upper) | Context-sensitive actions shown at the bottom of the display |
++| **Generic buttons** (2 lower) | Decrement / increment the selected element's value |
++| **Pot** | Value changer — works on most elements alongside generic buttons |
++| **Shift** (bottom left) | Hold while pressing another button for alternate functions |
++| **Transport** (middle left) | Start / stop the sequencer |
++
++### Navigation Shortcuts
++
++| Command | Action |
++|---------|--------|
++| Shift + Nav UP/DOWN | Change page |
++| Shift + Nav LEFT/RIGHT | Change subpage |
++| Shift + Generic 1 | Previous track |
++| Shift + Generic 2 | Next track |
++| Pot | Change notes |
++| Shift + Pot | Change octave (303) or voice config (808) |
++
++### OLED Layout
++
++- **Header bar** — Track number (T1–T5) and type (303/808), page name + subpage, clock source, tempo (40–180)
++- **Subpage display** — the active editing grid
++- **Function labels** — shows the action for each function button
++
++---
++
++## System Page
++
++Common parameters that apply to all tracks.
++
++| Parameter | Description | Controls |
++|-----------|-------------|----------|
++| **Tempo** | uClock BPM from 40 to 180 | pot = coarse, F1 = rec, F2 = play, generic = fine |
++| **Clock** | Clock source: internal, MIDI1, or MIDI2 | pot / generic |
++| **Shuffle** | Groove on/off | pot / generic |
++| **Sig.** | Swing signature (54, 58, 62, 68, 71%) | pot / generic |
++| **Rec** | Record input source: MIDI1 or MIDI2 | pot / generic |
++| **Mode** | Record mode: real-time or step | pot / generic |
++| **Session** | Save/load to EEPROM or SD card | pot = storage, F1 = load, F2 = save |
++| **Track out** | MIDI output port per track | pot / generic |
++
++---
++
++## Sequencer Page
++
++Edit the track's sequence step by step. Parameters differ between 303 and 808 tracks.
++
++### Common
++
++| Parameter | Description |
++|-----------|-------------|
++| **Length** | Number of steps (303: 0–max from setup.h, 808: 0–64, each voice can have different length) |
++| **Shift** | Offset the entire sequence forward or backward |
++
++### 303 Sequencer
++
++![303 Sequencer](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PageSeqr303.png)
++
++| Element | Description |
++|---------|-------------|
++| **Tune** | Set the tonic note (off, C1–B1) |
++| **Transpose** | Transpose the entire sequence |
++| **Bar selector** | Top bar — each division is a 16-step bar. Bold = playing, blinking = editing |
++| **Step selector** | Grid of steps. Rest (small square) or gated (bold). Label shows step note/octave. Blinking outline = editing, moving outline = playing |
++
++- Default velocity: 70, accent velocity: 127 (configurable in `setup.h`)
++- Pot = select pitch, Shift + pot = select octave
++- F1 = accent, F2 = slide (gated) or tie (rest)
++- Generic buttons = trigger step on/off
++
++### 808 Sequencer
++
++![808 Sequencer](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PageSeqr808.png)
++
++| Parameter | Description |
++|-----------|-------------|
++| **Voice** | Set the drum voice |
++| **Note** | Set the drum part MIDI note number |
++| **Roll** | Set the roll type |
++
++- Pot = change note, Shift + pot = change drum voice
++
++---
++
++## Generator Page
++
++Generate automatic sequences. Fill percentage affects the next generated sequence only.
++
++| Parameter | Description |
++|-----------|-------------|
++| **Fill** | Percentage of activated steps (affects next generation only) |
++
++### 303 Generator
++
++![303 Generator](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PageGene303.png)
++
++- **Tune** — set the tonic note
++- **Transpose** — transpose the generated sequence
++
++### 808 Generator
++
++![808 Generator](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PageGene808.png)
++
++- Pot = change voice
++- Shift + pot = change voice config (MIDI CC or CV port)
++
++---
++
++## Pattern Page
++
++Performance-oriented page for muting, saving, and loading patterns.
++
++![Pattern Page](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PagePtrn.png)
++
++| Control | Action |
++|---------|--------|
++| F1 | Copy pattern |
++| F2 | Select all |
++| Shift + F1 | Save pattern as |
++| Shift + F2 | Save pattern |
++| Generic 1 | Play selected pattern |
++| Generic 2 | Play selected scene |
++
++---
++
++## MIDI Page
++
++Assign and tweak up to 16 MIDI CCs per track. Labels and CC numbers vary between 303 and 808 tracks.
++
++![MIDI 303](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PageMidi303.png)
++![MIDI 808](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/PageMidi808.png)
++
++CCs are sent on the selected track's MIDI channel. To change CC mappings, edit `page_midi.ino` on v2.0.0:
++
++```cpp
++midiControllerComponent.set303Control("filter", 74);
++```
++
++On v2.1 they are in `midi_controls_init()`, on `src/interface/midilab/components/midi_cc_controller.hpp`, and both interfaces use them:
++
++```cpp
++midiControllerComponent.setMonoControl("filter", 74);
++```
++
++---
++
++## Track strip
++
++With v2.1, this interface can use 8 or 24 extra pads for notes, steps, mutes and patterns. See the
++[track strip manual](https://github.com/midilab/aciduino/blob/develop/v2/docs/aciduinoV2-uone-track-strip-user_manual.md).
++
++## Cheatsheet
++
++![Cheatsheet](https://raw.githubusercontent.com/midilab/aciduino/master/v2/docs/images/cheatsheet.png)
+diff --git a/docusaurus.config.js b/docusaurus.config.js
+index f29a257..83ab931 100644
+--- a/docusaurus.config.js
++++ b/docusaurus.config.js
+@@ -182,6 +182,7 @@ const config = {
+             items: [
+               { label: "µClock", to: "/uClock" },
+               { label: "µCtrl", to: "/uCtrl" },
++              { label: "µLink", to: "/uLink" },
+               { label: "µMODULAR", to: "/umodular" },
+             ],
+           },
+@@ -191,6 +192,12 @@ const config = {
+             position: "left",
+             center: true,
+           },
++          {
++            to: "/shop",
++            label: "Shop",
++            position: "left",
++            center: true,
++          },
+           {
+             to: "/about",
+             label: "About",
+@@ -259,6 +266,7 @@ Donate
+             items: [
+               { label: "µClock", to: "/uClock" },
+               { label: "µCtrl", to: "/uCtrl" },
++              { label: "µLink", to: "/uLink" },
+               { label: "µMODULAR", to: "/umodular" },
+             ],
+           },
+diff --git a/sidebars.js b/sidebars.js
+index ce192f5..796a68f 100644
+--- a/sidebars.js
++++ b/sidebars.js
+@@ -14,14 +14,27 @@ const sidebars = {
+       collapsed: true,
+       items: [
+         {
+-          type: 'doc',
+-          id: 'sequencer/aciduino-v1/index',
+-          label: 'Aciduino V1',
++          type: 'category',
++          label: 'Aciduino V2',
++          collapsed: false,
++          link: { type: 'doc', id: 'sequencer/aciduino-v2/index' },
++          items: [
++            {
++              type: 'doc',
++              id: 'sequencer/aciduino-v2/interface',
++              label: 'User Interface',
++            },
++            {
++              type: 'doc',
++              id: 'sequencer/aciduino-v2/legacy-interface',
++              label: 'Legacy Interface',
++            },
++          ],
+         },
+         {
+           type: 'doc',
+-          id: 'sequencer/aciduino-v2/index',
+-          label: 'Aciduino V2',
++          id: 'sequencer/aciduino-v1/index',
++          label: 'Aciduino V1',
+         },
+       ],
+     },
+@@ -40,6 +53,11 @@ const sidebars = {
+           id: 'libraries/uctrl/index',
+           label: 'µCtrl',
+         },
++        {
++          type: 'doc',
++          id: 'libraries/ulink/index',
++          label: 'µLink',
++        },
+         {
+           type: 'doc',
+           id: 'libraries/umodular/index',
+diff --git a/src/pages/aciduino.mdx b/src/pages/aciduino.mdx
+index 3e7b6c2..f42f5f1 100644
+--- a/src/pages/aciduino.mdx
++++ b/src/pages/aciduino.mdx
+@@ -1,12 +1,12 @@
+ ---
+ title: Aciduino, open live sequencer for acid and drums
+-description: A live sequencer with up to 16 tracks of bass lines and drums, pattern generators and mute scenes. Open firmware for Teensy, ESP32 and Arduino Mega.
++description: A live sequencer with mono, poly and drum tracks, pattern generators and mute scenes. Open firmware for Teensy, ESP32 and Arduino Mega.
+ image: /img/social/aciduino.png
+ blocks:
+   - _template: "hero"
+     kind: "Live sequencer"
+     title: "Aciduino"
+-    subtitle: "Bass lines and drums on up to 16 tracks. Write patterns by hand or let the generators start one, then play the whole set with patterns and mutes."
++    subtitle: "Bass lines and drums on mono, poly and drum tracks. Write patterns by hand or let the generators start one, then play the whole set with patterns and mutes."
+     pattern: true
+     tone: "lime"
+     actions:
+@@ -17,11 +17,62 @@ blocks:
+         href: "/docs/sequencer/aciduino-v2"
+         style: "outline"
+         _template: "link"
+-    note: "v2.0.0, free and open source."
++    note: "v2.0.0, free and open source. v2.1 is in development."
+ ---
+ 
+ Aciduino is a sequencer that you hold in your hands. It plays your synths and drum machines over MIDI, with a programming style inspired by the TB-303 and the TR-808. You build it with common parts, and it belongs to you: the firmware, the schematics and the 3D case files are all open.
+ 
++## New in v2.1
++
++A new interface, and tracks that play chords. Version 2.1 is in development: try it from the [`develop` branch](https://github.com/midilab/aciduino/tree/develop), or read the [manual](/docs/sequencer/aciduino-v2/interface).
++
++<CardSection
++  cards={[
++    {
++      _template: "Card",
++      title: "Poly Tracks",
++      photo: "/img/aciduino/cards/keys.webp",
++      content:
++        "Write or play chords on each step. Any of the 8 tracks can be mono, poly or drum: start with 4 mono, 2 poly and 2 drum tracks, and change them as you like."
++    },
++    {
++      _template: "Card",
++      title: "Everything in 8 Pages",
++      photo: "/img/aciduino/cards/map.webp",
++      content:
++        "Hold SHIFT and press a pad: the first 8 open a page, the last 8 select a track. What the pads do is on the screen, in the same place. For uONE and ESP32 boards."
++    },
++    {
++      _template: "Card",
++      title: "Live Effects",
++      photo: "/img/aciduino/cards/perform.webp",
++      content:
++        "Loop, roll, fill, octave, reverse and drop, while you hold a pad. Mute tracks at once, or all together on the next bar. Your pattern is never changed."
++    },
++    {
++      _template: "Card",
++      title: "Patterns That Wait",
++      photo: "/img/aciduino/cards/pattern-wait.webp",
++      content:
++        "The next pattern comes on the bar. Change all the tracks or only some of them, chain up to 16 patterns, and bring the saved one back when you went too far."
++    },
++    {
++      _template: "Card",
++      title: "Longer Tracks",
++      photo: "/img/aciduino/cards/step-2.webp",
++      content:
++        "Up to 1024 steps on ESP32-S3, Teensy 3.6 and 4, 512 on ESP32 and 64 on Arduino Mega. Loop one bar while you work on it, or double the track in one press."
++    },
++    {
++      _template: "Card",
++      title: "Generators at Hand",
++      photo: "/img/aciduino/cards/generate.webp",
++      content:
++        "Acid lines and euclidean drums, with each parameter on its own pad. Don't like the result? One pad brings your notes back."
++    }
++  ]}
++/>
++
+ ## For the stage
+ 
+ <CardSection
+@@ -88,7 +139,7 @@ Aciduino is a sequencer that you hold in your hands. It plays your synths and dr
+ 
+ | | |
+ | --- | --- |
+-| Tracks | Up to 16, each one a 303 (bass line) or an 808 (drum) track |
++| Tracks | Up to 16, each one a 303 (bass line) or an 808 (drum) track. Poly tracks with v2.1 |
+ | 303 step | Note, octave, rest, tie, slide, accent |
+ | 808 step | Voice, note, accent, roll |
+ | Display | OLED |
+@@ -115,6 +166,6 @@ Phuture's "Acid Tracks" with two 303 tracks and one 808 track, played live only
+ | **Aciduino V1 PCB** | The first version: two bass line tracks on an Arduino Nano. Board made by ijnekenamay. | [Buy the PCB at Pusherman](https://pushermanproductions.com/products/midilab-aciduino-303-style-midi-sequencer-pcb-only) |
+ | **Aciduino V1** | The same, with your own parts. | [Build it](https://github.com/midilab/aciduino/tree/master/v1/) |
+ 
+-The uONE, our own open board that runs Aciduino, is in development. [Read about it and join the watchlist](/blog/uone).
++The uONE, our own open board that runs Aciduino, is coming as a desktop instrument and as a Eurorack module. [See it in the shop](/shop).
+ 
+ *Roland, TB-303, TR-808 and TR-909 are registered trademarks of Roland Corporation. Aciduino is not affiliated with or endorsed by Roland Corporation.*
+diff --git a/src/pages/shop.js b/src/pages/shop.js
+new file mode 100644
+index 0000000..142d63d
+--- /dev/null
++++ b/src/pages/shop.js
+@@ -0,0 +1,138 @@
++import React, { useState } from 'react';
++import Layout from '@theme/Layout';
++import Link from '@docusaurus/Link';
++import { Eye, Check } from 'lucide-react';
++import { Hero } from '../components/Hero';
++import Watchlist from '../components/Watchlist';
++import styles from './shop.module.css';
++
++// to start selling one: give it a `price` and a `buyUrl`. It gets a Buy button and
++// leaves the watchlist
++const products = [
++  {
++    id: 'desktop',
++    name: 'uONE Desktop',
++    image: '/img/uone/uone-desktop.webp',
++    alt: 'uONE desktop in cream and blue grey, with a display, 16 pads, a knob and a d-pad',
++    text: 'An instrument in a box of its own, small enough for any corner of the table. Starts with Aciduino, its first official firmware.',
++    specs: [
++      ['Size', 'about 11 x 10 cm'],
++      ['Jacks', 'at the back'],
++      ['Power', 'USB-C'],
++    ],
++  },
++  {
++    id: 'eurorack',
++    name: 'uONE Eurorack',
++    image: '/img/uone/uone-eurorack-cables.webp',
++    alt: 'uONE as a Eurorack module, with patch cables and USB on the front',
++    text: 'The same board as a module for your rack, with the same firmwares. Every jack is on the front.',
++    specs: [
++      ['Size', '3U, 20 HP'],
++      ['Jacks', 'on the front'],
++      ['Power', 'rack ±12 V or USB-C'],
++    ],
++  },
++];
++
++const both = [
++  ['Play', '16 pads with lights, d-pad, a smooth endless knob, 3 keys and SHIFT'],
++  ['See', '2.42 inch OLED display'],
++  ['MIDI', 'in and out on 3.5 mm jacks, and a USB-C port for keyboards and controllers'],
++  ['Modular', 'clock in and 2 gate outputs'],
++  ['Sound', 'stereo audio output'],
++  ['Brain', 'ESP32-S3 with 16 MB of flash and 8 MB of PSRAM'],
++  ['Memory', 'microSD card, for what each firmware needs to save'],
++  ['Grow', <>two ports for <Link to="/uLink">µLink</Link> modules</>],
++  ['Open', <>schematics, board and case files are <Link to="https://github.com/midilab/uMODULAR/tree/develop/v2/brain/esp32">on GitHub</Link></>],
++];
++
++export default function Shop() {
++  const [watched, setWatched] = useState([]);
++  const toggle = (id) =>
++    setWatched((w) => (w.includes(id) ? w.filter((i) => i !== id) : [...w, id]));
++
++  return (
++    <Layout
++      title="Shop"
++      description="uONE, an open hardware board for music firmwares, as a desktop instrument and as a Eurorack module. Aciduino is its first official firmware. Coming soon: join the watchlist."
++      image="/img/uone/uone-desktop.webp"
++    >
++      <Hero
++        data={{
++          title: 'Coming soon',
++          subtitle: 'uONE: one open board, many firmwares. Aciduino is the first. Keep watching.',
++          actions: [{ title: 'Join the watchlist', href: '#watchlist', _template: 'link' }],
++        }}
++      />
++      <main className={styles.container}>
++        <div className={styles.products}>
++          {products.map((p) => {
++            const on = watched.includes(p.id);
++            return (
++              <article key={p.id} className={styles.product}>
++                <div className={styles.photo}>
++                  <img src={p.image} alt={p.alt} width="1200" height="900" />
++                  <span className={styles.badge}>{p.price ?? 'Coming soon'}</span>
++                </div>
++                <div className={styles.body}>
++                  <h2>{p.name}</h2>
++                  <p>{p.text}</p>
++                  <dl className={styles.specs}>
++                    {p.specs.map(([k, v]) => (
++                      <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
++                    ))}
++                  </dl>
++                  {p.buyUrl ? (
++                    <Link className="button button--primary button--lg" to={p.buyUrl}>Buy</Link>
++                  ) : (
++                    <button
++                      type="button"
++                      aria-pressed={on}
++                      className={`button button--lg ${on ? 'button--primary' : 'button--outline'}`}
++                      onClick={() => toggle(p.id)}
++                    >
++                      {on ? <Check className="icon-sm" /> : <Eye className="icon-sm" />}
++                      {on ? 'On your watchlist' : 'Watch this one'}
++                    </button>
++                  )}
++                </div>
++              </article>
++            );
++          })}
++        </div>
++        <p className={styles.note}>
++          These pictures are computer renders, and the display is an example. The boards are not made yet, so
++          details can change. The firmware for the gate and audio outputs is still to come.
++        </p>
++
++        <section className={styles.both}>
++          <h2>Inside both</h2>
++          <dl>
++            {both.map(([k, v]) => (
++              <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
++            ))}
++          </dl>
++        </section>
++
++        <Watchlist
++          products={products.filter((p) => !p.buyUrl)}
++          watched={watched}
++          toggle={toggle}
++        />
++
++        <section className={styles.now}>
++          <h2>Can't wait?</h2>
++          <p>
++            Build an Aciduino on a breadboard with the{' '}
++            <Link to="/docs/sequencer/aciduino-v2/">documentation</Link>, or get the{' '}
++            <Link to="https://pushermanproductions.com/products/midilab-aciduino-303-style-midi-sequencer-pcb-only?_pos=1&_sid=19a45a8e5&_ss=r">
++              PCB of the first version
++            </Link>{' '}
++            from Pusherman.
++          </p>
++        </section>
++      </main>
++    </Layout>
++  );
++}
+diff --git a/src/pages/shop.module.css b/src/pages/shop.module.css
+new file mode 100644
+index 0000000..d13eb37
+--- /dev/null
++++ b/src/pages/shop.module.css
+@@ -0,0 +1,136 @@
++.container {
++  display: grid;
++  gap: 4rem;
++  max-width: 1152px;
++  margin: 0 auto;
++  padding: 3rem 1rem 6rem;
++}
++
++.products {
++  display: grid;
++  gap: 1.5rem;
++}
++
++.product {
++  display: flex;
++  flex-direction: column;
++  overflow: hidden;
++  border: 1px solid var(--border);
++  border-radius: 0.75rem;
++  background: var(--card-bg);
++}
++
++.photo {
++  position: relative;
++}
++
++.photo img {
++  display: block;
++  width: 100%;
++  height: auto;
++  margin: 0;
++  border-radius: 0;
++  aspect-ratio: 4 / 3;
++  object-fit: cover;
++}
++
++.badge {
++  position: absolute;
++  top: 1rem;
++  left: 1rem;
++  padding: 0.25rem 0.75rem;
++  border-radius: 9999px;
++  background: var(--primary);
++  color: var(--primary-fg);
++  font-size: 0.875rem;
++  font-weight: 550;
++}
++
++.body {
++  display: flex;
++  flex: 1;
++  flex-direction: column;
++  align-items: flex-start;
++  gap: 1rem;
++  padding: 1.5rem;
++}
++
++.body h2 {
++  margin: 0;
++  padding: 0;
++  border: 0;
++  font-size: 1.5rem;
++}
++
++.body p {
++  margin: 0;
++  color: var(--muted-fg);
++}
++
++.body button {
++  margin-top: auto;
++}
++
++.specs {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 1rem 2rem;
++  margin: 0;
++}
++
++.specs dt,
++.both dt {
++  color: var(--muted-fg);
++  font-size: 0.875rem;
++  font-weight: 400;
++}
++
++.specs dd,
++.both dd {
++  margin: 0;
++}
++
++.note {
++  margin: -2.5rem 0 0;
++  color: var(--muted-fg);
++  font-size: 0.875rem;
++}
++
++.both h2,
++.now h2 {
++  font-size: 1.875rem;
++}
++
++.both dl {
++  display: grid;
++  margin: 1.5rem 0 0;
++}
++
++.both dl > div {
++  display: grid;
++  grid-template-columns: 6rem 1fr;
++  gap: 1rem;
++  padding: 0.875rem 0;
++  border-top: 1px solid var(--border);
++}
++
++.now p {
++  margin: 0;
++  color: var(--muted-fg);
++}
++
++@media (min-width: 768px) {
++  .container {
++    padding-left: 1.5rem;
++    padding-right: 1.5rem;
++  }
++
++  .products {
++    grid-template-columns: 1fr 1fr;
++  }
++
++  .both dl {
++    grid-template-columns: 1fr 1fr;
++    column-gap: 3rem;
++  }
++}
+diff --git a/src/pages/uCtrl.mdx b/src/pages/uCtrl.mdx
+index 21249b9..ff2cab0 100644
+--- a/src/pages/uCtrl.mdx
++++ b/src/pages/uCtrl.mdx
+@@ -116,6 +116,13 @@ Think of µCtrl as the software brain connecting your hardware ideas. It provide
+       title: "PAGE UI System",
+       content:
+         "Build complex, interactive user interfaces. Provides a structured environment using components and pages for modular application design."
++    },
++    {
++      _template: "Card",
++      title: "LINK (Remote Modules)",
++      to: "/uLink",
++      content:
++        "Use pads, CV and gates that live on other boards, over one cable. Built on µLink."
+     }
+   ]}
+ />
+diff --git a/src/pages/uLink.mdx b/src/pages/uLink.mdx
+new file mode 100644
+index 0000000..b7aa9dd
+--- /dev/null
++++ b/src/pages/uLink.mdx
+@@ -0,0 +1,111 @@
++---
++title: µLink
++description: Protocol and library to build an electronic music instrument out of separate modules.
++blocks:
++  - _template: "hero"
++    title: "µLink"
++    subtitle: "One brain, many modules, one cable. Build your instrument out of boards that work as a single device."
++    actions:
++      - title: "Read the Docs"
++        href: "/docs/libraries/ulink/"
++        _template: "link"
++      - title: "Browse µLink Repository"
++        href: "https://github.com/midilab/uLink/tree/develop"
++        _template: "link"
++---
++
++**µLink** connects the boards of [µMODULAR](/umodular) v2. The brain runs your app. Each module — pads, LEDs, CV, gates — has a small microcontroller of its own, and describes itself as a list of parameters that you set and get.
++
++![A brain with two buses: CV and gate modules on I2C-A, pads on I2C-B](/img/ulink/ulink-bus.svg)
++
++```cpp
++// which module, which parameter, value
++uLink.setParam(CV, CV16_OUT + 3, pitch);
++uint16_t held = uLink.getParam(STRIP, STRIP_BUTTON + 5);
++```
++
++<Admonition type="caution" title="Early version">
++  µLink is a v0.2 draft, tested on a simulated bus and not on real hardware yet. It is the right moment to read the protocol and tell us what you would change.
++</Admonition>
++
++## Features
++
++<CardSection
++  cards={[
++    {
++      _template: "Card",
++      title: "Parameters, not registers",
++      content:
++        "A module is a list of named values. Your code says which module, which parameter and which value, and nothing about how the board works inside."
++    },
++    {
++      _template: "Card",
++      title: "Tight on the Clock",
++      content:
++        "CVs and gates are sent one tick ahead and wait in the module. One pulse plays them on all the modules at the same moment, however busy the bus is."
++    },
++    {
++      _template: "Card",
++      title: "Never Waits",
++      content:
++        "Setting a value returns at once and a background task sends it, so you can do it inside a µClock callback."
++    },
++    {
++      _template: "Card",
++      title: "Plug and Play",
++      content:
++        "No addresses and no jumpers. The brain finds the modules, and one that loses its power gets its values back when it returns."
++    },
++    {
++      _template: "Card",
++      title: "Your Own Modules",
++      content:
++        "One header file describes your module to the brain and to its own firmware. You don't need to change the library or ask for permission."
++    },
++    {
++      _template: "Card",
++      title: "Updates Over the Cable",
++      content:
++        "The protocol lets the brain update the firmware of a module from a file, over the same two wires."
++    }
++  ]}
++/>
++
++## Modules
++
++<CardSection
++  cards={[
++    {
++      _template: "Card",
++      title: "track_strip",
++      content: "24 buttons and 24 LEDs, for steps, tracks and mutes."
++    },
++    {
++      _template: "Card",
++      title: "cv16",
++      content: "16 CV outputs."
++    },
++    {
++      _template: "Card",
++      title: "gate16",
++      content: "16 gate outputs."
++    },
++    {
++      _template: "Card",
++      title: "cv8gate8",
++      content: "8 CV outputs and 8 gates on one board."
++    }
++  ]}
++/>
++
++These modules are drafts: what they do is written, and their boards and firmware are on the way.
++
++## Works with
++
++* **Arduino:** ESP32, RP2040, Teensy and STM32, as the brain. As a module, any core that can be an I²C target.
++* **[µCtrl](/uCtrl):** turn on its LINK module and use the same calls from `uCtrl.link`.
++* **Anything else:** the core is plain C, with no allocation and no dependencies. The README has a Raspberry Pi example.
++
++## Getting Started
++
++Read the **[µLink documentation](/docs/libraries/ulink/)**, or go to the **[µLink GitHub Repository](https://github.com/midilab/uLink/tree/develop)** for the protocol and the code.
+diff --git a/src/pages/umodular.mdx b/src/pages/umodular.mdx
+index 032b178..f6ea79d 100644
+--- a/src/pages/umodular.mdx
++++ b/src/pages/umodular.mdx
+@@ -26,6 +26,7 @@ Spend your time on creative features, not low-level coding headaches. Our firmwa
+ 
+ * **Cross-Platform:** Compatible with various microcontroller architectures (AVR, ARM).
+ * **Intuitive API:** Provides safe and easy-to-use functions for handling timing (like the popular `µClock`), inputs, outputs, MIDI, and more.
++* **Modules That Talk:** [µLink](/uLink) connects a brain and its modules over one cable, for the µMODULAR v2 boards.
+ 
+ ## Applications
+ 
+@@ -39,7 +40,7 @@ Spend your time on creative features, not low-level coding headaches. Our firmwa
+       youtubeVid: "7D5RpPdX0to",
+       plainCover: true,
+       content:
+-        "Roland-inspired step sequencer (up to 16 tracks) with deep control grid. Uses µClock and µCtrl for clock, MIDI I/O, controls, & display - **by Midilab**."
++        "Roland-inspired step sequencer with mono, poly and drum tracks. Uses µClock and µCtrl for clock, MIDI I/O, controls, & display - **by Midilab**."
+     },
+     {
+       _template: "Card",
