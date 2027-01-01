@@ -1,6 +1,6 @@
 ---
 title: µClock, BPM clock library for Arduino and PlatformIO
-description: A tight BPM clock on hardware timers for AVR, Teensy, STM32, ESP32 and RP2040. Internal or external sync, up to 960 PPQN.
+description: A tight BPM clock on hardware timers for AVR, Teensy, STM32, ESP32 and Raspberry Pico. Internal or external sync, up to 960 PPQN.
 blocks:
   - _template: "hero"
     title: "µClock"
@@ -18,7 +18,7 @@ blocks:
 
 **µClock** is a dedicated library for generating highly accurate, stable BPM (Beats Per Minute) clock signals on microcontroller platforms like Arduino and PlatformIO. It leverages hardware timer interrupts, avoiding the inconsistencies of software-based timing, making it ideal for demanding real-time music applications.
 
-Developed to address the need for robust real-time features in the open-source embedded ecosystem, µClock allows professional-grade timing by managing hardware interrupts and providing safe shared resource access. It supports a wide range of boards including **AVR (ATmega168/328, ATmega16u4/32u4, ATmega2560)** and various **ARM platforms (Teensy, STM32XX, ESP32, Raspberry Pi Pico, Seeed Studio XIAO M0, RP2040)**.
+Developed to address the need for robust real-time features in the open-source embedded ecosystem, µClock allows professional-grade timing by managing hardware interrupts and providing safe shared resource access. It supports a wide range of boards including **AVR (ATmega168/328, ATmega16u4/32u4, ATmega2560)** and various **ARM platforms (Teensy, STM32XX, ESP32, Seeed Studio XIAO M0, Raspberry Pico and Pico 2)**.
 
 Whether you're building a sequencer, drum machine, MIDI clock master/slave, or any device needing precise musical timing, µClock provides the reliable foundation.
 
@@ -42,7 +42,7 @@ Whether you're building a sequencer, drum machine, MIDI clock master/slave, or a
       _template: "Card",
       title: "Flexible External Sync",
       content:
-        "Easily synchronize your project to external MIDI clock or other pulse signals. µClock can derive its internal timing from an incoming source."
+        "Follow a MIDI clock, or any other pulse signal. The strict mode, new in v2.4, is made for modular and eurorack: steps play right on the pulses, and wait when the clock stops."
     },
     {
       _template: "Card",
@@ -60,17 +60,27 @@ Whether you're building a sequencer, drum machine, MIDI clock master/slave, or a
       _template: "Card",
       title: "Broad MCU Support",
       content:
-        "Works across popular architectures: AVR (Uno, Mega, Leonardo), ARM (Teensy, STM32, ESP32, RP2040, XIAO M0), with software fallback for others."
+        "Works across popular architectures: AVR (Uno, Mega, Leonardo), ARM (Teensy, STM32, XIAO M0), ESP32, Raspberry Pico and Pico 2, with software fallback for others."
     }
   ]}
 />
+
+## New in v2.4
+
+* **Strict external mode:** a new way to follow analog and modular clocks. Each pulse plays its own step right away, and the sequencer waits when the clock stops.
+* **External sync on time:** the default sync was playing ahead of the external clock on v2.3, now it is right on it.
+* **Raspberry Pico 2 support**, and timing fixes on every board.
+* **Shuffle that stays in place**, also when you turn it on and off while playing.
+* **Smaller basic clock:** only the features you use take memory.
+
+Read [what changes from v2.3](/docs/libraries/uclock/#from-v23-to-v24), or the [release notes](https://github.com/midilab/uClock/releases/tag/v2.4.0).
 
 ## Concepts
 
 * **Callback-Driven API:** Interact with the clock through simple callback functions triggered at specific timing events.
 * **Hardware Timer Interrupts:** Ensures maximum timing precision (on supported boards).
 * **Multiple PPQN Resolutions:** Supports various Pulses Per Quarter Note standards for broad compatibility.
-* **Internal/External Clock Modes:** Operate as a master clock source or sync reliably to an external input.
+* **Internal/External Clock Modes:** Operate as a master clock source or sync reliably to an external input, [strict or non-strict](/docs/libraries/uclock/#strict-or-non-strict).
 * **Software Timer Fallback:** Provides basic timing functionality even on boards where hardware timer access is limited or unavailable.
 
 ## Supported Resolutions
@@ -78,7 +88,7 @@ Whether you're building a sequencer, drum machine, MIDI clock master/slave, or a
 You can set the main output or input PPQN resolution using `setOutputPPQN(value)` or `setInputPPQN(value)` respectively. Available values (constants):
 
 * `PPQN_1`, `PPQN_2`, `PPQN_4` (Common for Eurorack Modular Devices)
-* `PPQN_8`, `PPQN_12` (Some unusual devices out there)
+* `PPQN_8`, `PPQN_12`, `PPQN_16` (Some unusual devices out there)
 * `PPQN_24` (Standard MIDI Clock)
 * `PPQN_48`, `PPQN_96` (Common for old-school Sequencers)
 * `PPQN_384`, `PPQN_480`, `PPQN_960` (High Resolution modern Sequencers)
@@ -150,5 +160,7 @@ You can set the main output or input PPQN resolution using `setOutputPPQN(value)
 />
 
 ## Support
+
+To install it and start coding, read the **[µClock documentation](/docs/libraries/uclock/)**.
 
 For technical questions, bug reports, or contributions, please visit the Official **[µClock GitHub Repository](https://github.com/midilab/uClock)**.
