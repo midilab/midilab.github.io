@@ -8,8 +8,7 @@ const ActionButtons = ({ actions }) => {
   return (
     <div className={styles.buttonsContainer}>
      {actions.map((action, idx) => {
-       const isPrimary = action.style ? action.style : 'primary';
-       const buttonClass = isPrimary ? 'button--primary' : 'button--outline';
+       const buttonClass = action.style === 'outline' ? 'button--outline' : 'button--primary';
 
        return (
          <Link

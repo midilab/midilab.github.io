@@ -1,12 +1,13 @@
 ---
-title: OpenDSP
+title: OpenDSP, turn a PC or Raspberry Pi into a sound machine
 description: >-
   A free, open-source OS turning PCs and Raspberry Pis into dedicated,
   low-latency audio/video DSP machines.
 blocks:
   - _template: "hero"
     title: "OpenDSP"
-    subtitle: "A Headless Operational System for Low-Latency Audio & Video Processing on a Budget."
+    kind: "Audio operating system"
+    subtitle: "Turn an old PC or a Raspberry Pi into a synth, an effect box or a DJ rig. No screen, no mouse, only MIDI and OSC."
     actions:
       - title: "Download LiveOS (Intel/x86-64)"
         href: "https://github.com/midilab/opendsp/releases"
@@ -18,9 +19,7 @@ blocks:
 
 **Imagine:** A dedicated hardware box running your favorite synths, effects, DJ setup, or custom video processing rig. No mouse, no keyboard, no monitor needed. Low-latency DSP power controlled entirely via MIDI or OSC.
 
-**Build:** Give new life to old computers or utilize budget-friendly Raspberry Pi boards to build you own DSP box. Free and open-source, making powerful DSP accessible to everyone.
-
-![](/img/opendsp/opendsp-ingen_mod.jpg)
+**Build:** Give new life to old computers or utilize budget-friendly Raspberry Pi boards to build your own DSP box. Free and open-source, making powerful DSP accessible to everyone.
 
 Inspired by dedicated hardware like the [Muse Receptor](https://www.museresearch.com/products/receptor-classic.php), but completely **free, open-source, and affordable to build**, OpenDSP transforms your old PC or Raspberry Pi into a standalone DSP powerhouse. It's designed from the ground up for performance, stripping away unnecessary overhead to deliver minimal latency for demanding audio and video tasks.
 
@@ -109,6 +108,7 @@ See how OpenDSP can be used to build powerful, dedicated processing rigs:
     {
       _template: "Card",
       youtubeVid: "2uJZTJCUkSI",
+      plainCover: true,
       title: "Emulated Dub System (RPi)",
       content:
         "This mod runs Mixxx (2 decks) routed to ecasound as a digital mixer that connects to ingen to serve reverb/delay plugins, emulating a Dub DJ setup. Fully controllable via MIDI per the [mod docs](https://github.com/midilab/opendsp-mods/blob/master/midilab/mixxx-dub/README.md)."

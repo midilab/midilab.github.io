@@ -1,231 +1,120 @@
 ---
-title: Aciduino
-description: TB-303 and TR-808 sequencer
+title: Aciduino, open live sequencer for acid and drums
+description: A live sequencer with up to 16 tracks of bass lines and drums, pattern generators and mute scenes. Open firmware for Teensy, ESP32 and Arduino Mega.
+image: /img/social/aciduino.png
 blocks:
   - _template: "hero"
+    kind: "Live sequencer"
     title: "Aciduino"
-    subtitle: "DIY Roland TB-303 & TR-808 Sequencer Clone with added features. A performance sequencer, composition tool, and MIDI controller all in one compact package."
+    subtitle: "Bass lines and drums on up to 16 tracks. Write patterns by hand or let the generators start one, then play the whole set with patterns and mutes."
+    pattern: true
+    tone: "lime"
     actions:
-      - title: "Download Latest Release"
+      - title: "Download Aciduino"
         href: "https://github.com/midilab/aciduino/releases/download/v2.0.0/aciduino-v2.0.0.zip"
         _template: "link"
-      - title: "Browse Aciduino Repository"
-        href: "https://github.com/midilab/aciduino/"
+      - title: "Read the manual"
+        href: "/docs/sequencer/aciduino-v2"
+        style: "outline"
         _template: "link"
+    note: "v2.0.0, free and open source."
 ---
 
-A **DIY multitrack sequencer**, **compose tool**, and **MIDI controller**, designed using readily available, inexpensive parts. It supports different microcontrollers and can be easily assembled on a protoboard or ordered as a PCB.
+Aciduino is a sequencer that you hold in your hands. It plays your synths and drum machines over MIDI, with a programming style inspired by the TB-303 and the TR-808. You build it with common parts, and it belongs to you: the firmware, the schematics and the 3D case files are all open.
 
-From barebone to full hands-on control! You can hook up to 16 pots, 24 buttons/LEDs, MIDI interfaces, and CV/Gate to extend your barebone Aciduino.
-
-<CardSection
-  cards={[
-    {
-      title: "Barebone",
-      _template: "Card",
-      photo: "/img/aciduino/aciduino_v2_teensy_bb.jpg",
-      to: "",
-      actionButton: "",
-      content:
-        "Easy assembly, maximum fun! Get your sequencer up and running in under an hour with this minimalist barebone build of a fully functional step sequencer and MIDI controller."
-    },
-    {
-      title: "Button/LED Extension",
-      _template: "Card",
-      photo: "/img/aciduino/uone_umodular-prototype.jpg",
-      to: "",
-      actionButton: "",
-      content:
-        "Expand the control capabilities of your sequencer by adding up to 24 buttons/LEDs, enabling a full set of real-time editing functions, similar to those found on a TR-808."
-    },
-    {
-      _template: "Card",
-      photo: "/img/aciduino/aciduinov2-bat-extension.png",
-      title: "Pot Extension",
-      content:
-        "Expand your MIDI controller interface with up to 16 potentiometers!"
-    },
-    {
-      _template: "Card",
-      photo: "/img/aciduino/aciduinov2-3dcase-hugos.png",
-      title: "3D Printed Case",
-      content:
-        "Keep your Aciduino safe on the road! All the 3D print files and schematics are available!"
-    },
-    {
-      _template: "Card",
-      title: "Aciduino V1",
-      content:
-        "The first version of Aciduino, which introduces two tracks of the TB-303 sequencer, a melodic lines generative engine, and a MIDI controller.",
-      photo: "/img/aciduino/aciduinov1.jpg"
-    },
-    {
-      _template: "Card",
-      title: "Aciduino V1 on PCB",
-      content:
-        "A PCB mount of the first Aciduino release, available for order directly from the Pusherman website.",
-      photo: "/img/aciduino/aciduino_mk2.jpg"
-    }
-  ]}
-/>
-
-## Features
-
-Beyond the classic and well-known features of the TB-303 and TR-808 sequencers, several additional features are included for both studio and live performance use.
+## For the stage
 
 <CardSection
   cards={[
     {
       _template: "Card",
-      title: "Tight and Solid Clock",
+      title: "Patterns in a grid",
       content:
-        "Using a hardware timer to achieve real-time, professional-grade timing for both internal and external synchronization. Send or receive clock signals, keeping all your gear tightly synced."
+        "Call any pattern of any track, or a whole scene at once, while the music plays."
     },
     {
-      title: "Compose Tool",
       _template: "Card",
+      title: "Mute scenes",
       content:
-        "Generate acid pattern sequences at the push of a button and by twisting some parameters. Harmonizer for melodic tracks and Euclidean algorithm for drum tracks."
+        "Keep up to 4 mute states in a pattern scene, and make the intro, the build-up and the drop out of a single pattern."
     },
     {
-      title: "Pattern Grid Scene",
       _template: "Card",
+      title: "Tight clock",
       content:
-        "Inspired by Ableton Live's Scene mode, the sequencer allows you to freely recall any track pattern or entire pattern scene using a navigable grid system, just like Ableton Live's Scene mode."
+        "The clock runs on a hardware timer, with µClock. Aciduino leads your gear, or follows it."
     },
     {
       _template: "Card",
-      title: "Mute Grid Scene",
+      title: "TR-909 style swing",
       content:
-        "Create up to 4 mute states within a pattern scene. The first sequencer in history to include such a feature. Craft intros, build-ups, and drops to maximize the use of a single pattern scene."
-    },
-    {
-      _template: "Card",
-      title: "Midi Controller",
-      content:
-        "The most affordable MIDI controller you can build, controlling up to 16 parameters per track on your external synthesizers (bass/drums)."
-    },
-    {
-      type: "title",
-      title: "TR-909 Swing",
-      _template: "Card",
-      content:
-        "Add TR-909 swing to your drums and basses for shaking tracks. Aciduino uses the same algorithm that gives the TR-909 its groove signature!",
-      to: ""
-    },
-    {
-      _template: "Card",
-      title: "Highly Configurable",
-      content:
-        "You can choose how many TB-303 and TR-808 tracks to use, up to 16 tracks and 512 steps. Go way beyond what the original Roland machines have to offer."
-    },
-    {
-      _template: "Card",
-      title: "Easily Hackable",
-      content:
-        "Don't be stuck with the original barebone layout. Easily create your own hardware layout and user interface. Adding and removing features is a breeze with Aciduino's modular architecture."
-    },
-    {
-      title: "Live Record",
-      _template: "Card",
-      content: "Real-time and step recording modes for MIDI keyboard input. "
-    },
-    {
-      title: "Pattern Memory",
-      _template: "Card",
-      content: "Store your work using the microcontroller's EEPROM memory."
+        "Shuffle for the drums and the bass lines, in the style of the TR-909."
     }
   ]}
 />
 
-## Assembly
-
-The assembly process is designed to be straightforward, taking approximately one hour when using a protoboard. It uses readily available and inexpensive parts.
+## For the studio
 
 <CardSection
   cards={[
     {
-      title: "Version 2.0",
       _template: "Card",
-      photo: "/img/aciduino/aciduino_v2_teensy_bb.jpg",
-      to: "https://github.com/midilab/aciduino/tree/master/v2#assembly",
-      actionButton: "Assembly V2",
+      title: "Generators",
       content:
-        "The second version of Aciduino includes all features. You can choose between the ESP32, Arduino Mega, or Teensy >= 3.2 as the microcontroller main board."
+        "Acid lines that stay in the scale you choose, and Euclidean rhythms for the drums. Turn a few parameters until it grooves."
     },
     {
-      title: "Version 1.0",
       _template: "Card",
-      photo: "",
-      to: "https://github.com/midilab/aciduino/tree/master/v1/",
-      actionButton: "Assembly V1",
+      title: "Record",
       content:
-        "The first version of Aciduino supports two tracks of a TB-303 sequencer and a MIDI controller. Only Arduino Nano is supported as the microcontroller main board.",
-      youtubeVid: "PR0pkCa_ahI"
+        "Play the notes on a MIDI keyboard, in real time or step by step."
+    },
+    {
+      _template: "Card",
+      title: "MIDI controller",
+      content:
+        "Up to 16 controls per track for your synths, sent from the same device."
+    },
+    {
+      _template: "Card",
+      title: "Memory",
+      content:
+        "Your patterns stay in the device when you turn it off."
     }
   ]}
 />
 
-## Order
+## Specifications
 
-Want a more durable and ergonomic Aciduino? Order a PCB for a long-lasting Aciduino.
+| | |
+| --- | --- |
+| Tracks | Up to 16, each one a 303 (bass line) or an 808 (drum) track |
+| 303 step | Note, octave, rest, tie, slide, accent |
+| 808 step | Voice, note, accent, roll |
+| Display | OLED |
+| Connections | MIDI and USB MIDI, CV/Gate as an extension |
+| Extensions | Up to 16 pots, and 24 buttons with LEDs |
+| Runs on | Teensy 3.2 or newer, ESP32, Arduino Mega |
+| License | Open source, see the [repository](https://github.com/midilab/aciduino) |
 
-<CardSection
-  cards={[
-    {
-      title: "Version 2.0 uOne PCB",
-      _template: "Card",
-      photo: "/img/aciduino/uone_umodular-prototype.jpg",
-      to: "",
-      actionButton: "Buy (Coming Soon)",
-      content:
-        "uOne is the first official dev board for uMODULAR that can run Aciduino and other apps. It features back connectors for all available extensions. Available for order soon!"
-    },
-    {
-      title: "Version 1.0 PCB",
-      _template: "Card",
-      photo: "/img/aciduino/aciduino_mk2.jpg",
-      to: "https://pushermanproductions.com/products/midilab-aciduino-303-style-midi-sequencer-pcb-only?_pos=1&_sid=19a45a8e5&_ss=r",
-      actionButton: "Buy",
-      content:
-        "The first Aciduino PCB, created by community member ijnekenamay. Order it directly from the Pusherman website!"
-    }
-  ]}
-/>
+## Hear it play
 
-## Aciduino in action
+<YouTube videoId="7D5RpPdX0to" title="Aciduino V2 plays Phuture's Acid Tracks" plain />
 
-<CardSection
-  cards={[
-    {
-      title: "Aciduino Live Performance",
-      _template: "Card",
-      youtubeVid: "7D5RpPdX0to",
-      content:
-        'Performing Puhture\'s "Acid Track" with 2x TB-303 and 1x TR-808 tracks, using the same TB-303 programming notation as the original track. This performance relies solely on the Mute Grid system, moving back and forth between the intro, 2x build-ups, and a drop mute state.'
-    },
-    {
-      title: "Aciduino Live Composing",
-      _template: "Card",
-      youtubeVid: "CIfeWffOZNE",
-      content:
-        "Live composing and performing a track from scratch using Aciduino's composition tools, utilizing the harmonizer for melodic lines with the Ionian mode and a Euclidean rhythm generator for drum and percussive tracks."
-    },
-    {
-      title: "Aciduino V1",
-      _template: "Card",
-      youtubeVid: "6aK7QXh4mrA",
-      content:
-        "Aciduino V1 live performance with 2x Roland Cloud TB-303 and 2x Dave Smith Tetra tracks, while sending a sync clock signal to a Roland Cloud TR-808."
-    },
-    {
-      title: "Aciduino V1 Mod",
-      _template: "Card",
-      youtubeVid: "t_Qg5P1fOiA",
-      content:
-        "SEQ32: A fantastic mod of Aciduino V1, featuring 3 tracks, 4 extension pots per track, and a button/LED array extension for step note control, built and performed by Conrad Vassallo."
-    }
-  ]}
-/>
+Phuture's "Acid Tracks" with two 303 tracks and one 808 track, played live only with the mute scenes.
 
-*Disclaimer: Roland and TB-303, TR-808 and TR-909 are registered trademarks of Roland Corporation. This product is not affiliated with or endorsed by Roland Corporation.*
+- [Composing a track from zero](https://www.youtube.com/watch?v=CIfeWffOZNE), with the harmonizer and the Euclidean generator
+- [Aciduino V1 in a jam](https://www.youtube.com/watch?v=6aK7QXh4mrA), with two bass lines, two synths and a drum machine
+- [SEQ32](https://www.youtube.com/watch?v=t_Qg5P1fOiA), a 3-track instrument that Conrad Vassallo made from Aciduino V1
+
+## Get one
+
+| Version | What it is | |
+| --- | --- | --- |
+| **Aciduino V2** | The current version, with all the features. About one hour of work on a protoboard. | [Build it](https://github.com/midilab/aciduino/tree/master/v2#assembly) |
+| **Aciduino V1 PCB** | The first version: two bass line tracks on an Arduino Nano. Board made by ijnekenamay. | [Buy the PCB at Pusherman](https://pushermanproductions.com/products/midilab-aciduino-303-style-midi-sequencer-pcb-only) |
+| **Aciduino V1** | The same, with your own parts. | [Build it](https://github.com/midilab/aciduino/tree/master/v1/) |
+
+The uONE, our own open board that runs Aciduino, is in development. [Read about it and join the watchlist](/blog/uone).
+
+*Roland, TB-303, TR-808 and TR-909 are registered trademarks of Roland Corporation. Aciduino is not affiliated with or endorsed by Roland Corporation.*

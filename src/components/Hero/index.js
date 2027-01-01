@@ -2,40 +2,34 @@ import React from "react";
 import clsx from "clsx";
 import styles from "./index.module.css";
 import ActionButtons from "../ActionButtons";
+import { Pattern } from "../Pattern";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 
-export const Hero = ({ data, index }) => {
+// beside the text: the product `image`, or a drawn `pattern`.
+// with a `tone` the hero takes the first screen, in the colour of the product
+export const Hero = ({ data }) => {
   const { siteConfig } = useDocusaurusContext();
 
-  const hasBackground = Boolean(data?.background);
-
   return (
-    <div className={styles.heroWrapper}>
-      <div
-        className={styles.hero}
-        style={hasBackground ? {
-          backgroundImage: `url(${data.background})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat'
-        } : undefined}
-      >
-        {hasBackground && <div className={styles.heroBackground} />}
-        <div className={styles.heroContent}>
-          <span className={styles.eyebrow}>Open Source Electronic Instruments</span>
-          <h1 className={clsx("hero__title", styles.title)}>
-            {data?.title ? data.title : siteConfig.title}
-          </h1>
-          <p className={clsx(styles.heroSubtitle, "hero__subtitle")}>
-            {data?.subtitle ? data.subtitle : siteConfig.tagline}
-          </p>
-          {data?.actions && (
-            <div className={styles.heroActions}>
-              <ActionButtons actions={data.actions} />
-            </div>
-          )}
-        </div>
+    <header
+      data-tone={data?.tone}
+      className={clsx(
+        styles.hero,
+        (data?.image || data?.pattern) && styles.withPicture,
+        data?.tone && styles.screen,
+      )}
+    >
+      <div className={styles.text}>
+        {data?.kind && <p className={styles.kind}>{data.kind}</p>}
+        <h1>{data?.title ?? siteConfig.title}</h1>
+        <p className={styles.subtitle}>{data?.subtitle ?? siteConfig.tagline}</p>
+        {data?.actions && <ActionButtons actions={data.actions} />}
+        {data?.note && <p className={styles.note}>{data.note}</p>}
       </div>
-    </div>
+      {data?.image && (
+        <img src={data.image} alt={data.imageAlt ?? ""} fetchPriority="high" />
+      )}
+      {data?.pattern && <Pattern />}
+    </header>
   );
 };

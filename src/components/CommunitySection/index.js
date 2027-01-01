@@ -8,14 +8,12 @@ export default function CommunitySection() {
   return (
     <section id="community" className={`${styles.section} anchor-offset`}>
       <div className={styles.container}>
-        <span className={styles.tag}>Community</span>
         <h2 className={styles.heading}>
-          Want to build your own instruments?
+          Play it, build it, change it with us
         </h2>
         <p className={styles.desc}>
-          Get involved via our Discord server. All projects are open source and
-          community-driven — share builds, ask questions, and help shape what
-          comes next.
+          Show your build or your set, get help with the first solder, or send
+          code. Musicians and makers meet on our Discord.
         </p>
         <div className={styles.ctas}>
           <Link

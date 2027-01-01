@@ -1,15 +1,17 @@
 ---
-title: µClock Timing Library
-description: Hardware-timer based BPM clock generation for Arduino/PlatformIO.
+title: µClock, BPM clock library for Arduino and PlatformIO
+description: A tight BPM clock on hardware timers for AVR, Teensy, STM32, ESP32 and RP2040. Internal or external sync, up to 960 PPQN.
 blocks:
   - _template: "hero"
     title: "µClock"
-    subtitle: "Music Clock Library for Arduino/PlatformIO using Hardware Timers."
+    kind: "Clock library"
+    subtitle: "A tight BPM clock for your sequencer, drum machine or sync box. It runs on hardware timers, with Arduino and PlatformIO."
     actions:
       - title: "View Releases on GitHub"
         href: "https://github.com/midilab/uClock/releases"
         _template: "link"
-      - title: "Browse µClock Repository"
+      - title: "See the repository"
+        style: "outline"
         href: "https://github.com/midilab/uClock"
         _template: "link"
 ---
@@ -91,6 +93,7 @@ You can set the main output or input PPQN resolution using `setOutputPPQN(value)
       _template: "Card",
       title: "Aciduino V2 Sequencer",
       youtubeVid: "7D5RpPdX0to",
+      plainCover: true,
       content:
         "The precise step sequencing and timing rely heavily on µClock's hardware-based clock generation for its Roland-inspired workflow - **by Midilab**."
     },

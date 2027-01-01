@@ -65,17 +65,16 @@ export default function SupportMidilabSection() {
             <div className={styles.leftCol}>
               <span className={styles.tag}>
                 <Heart className="icon-sm" />
-                Support midilab
+                Donate
               </span>
               <h2 className={styles.heading}>
                 Help us turn open designs into kits you can buy
               </h2>
               <p className={styles.desc}>
-                Every schematic, board file, and line of firmware we publish stays open and free.
-                We're now moving into producing our own kits and assembled devices, for makers who'd
-                rather buy one than build it from raw files. Support at this stage funds prototypes,
-                components, and the first manufacturing runs. It's optional, it's temporary, and
-                it's genuinely appreciated.
+                Everything we publish stays open and free. Now we are working on our own kits and
+                assembled instruments, for those who would rather play than solder. A donation pays
+                for prototypes, parts and the first production run. It is optional, and very
+                appreciated.
               </p>
             </div>
 

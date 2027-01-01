@@ -6,8 +6,14 @@ export const HeroBlockTemplate = {
   label: "Hero",
   fields: [
     {
-      name: "background",
-      label: "Background",
+      name: "kind",
+      label: "Kind",
+      description: "What it is, in two or three words",
+      type: "string",
+    },
+    {
+      name: "image",
+      label: "Image",
       type: 'image',
     },
     {

@@ -12,6 +12,7 @@ export function Card({
   id,
   photo,
   youtubeVid,
+  plainCover,
   icon,
   title,
   content,
@@ -41,6 +42,7 @@ export function Card({
   const cardClasses = clsx(
     styles.card,
     styles[resolvedVariant],
+    !photo && !youtubeVid && !actionButton && styles.plain,
     animated && styles.cardAnimated,
     animated && animationIndex === 1 && styles.cardStagger1,
     animated && animationIndex === 2 && styles.cardStagger2,
@@ -66,7 +68,7 @@ export function Card({
           onClick={toggleOverlay}
         ></div>
       )}
-      {youtubeVid && <YouTubeEmbed videoId={youtubeVid} />}
+      {youtubeVid && <YouTubeEmbed videoId={youtubeVid} title={title} plain={plainCover} />}
       <div className={clsx(styles.cardContent)}>
         {title && (
           <h3 className={clsx(styles.title)} id={id && paramCase(title)}>

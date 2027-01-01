@@ -1,3 +1,10 @@
+/* colours that fade between the sections, see components/Tones */
+@property --tone { syntax: "<color>"; inherits: true; initial-value: #0b0e14; }
+@property --fg { syntax: "<color>"; inherits: true; initial-value: #f4f5f7; }
+@property --soft-fg { syntax: "<color>"; inherits: true; initial-value: #c3c7ce; }
+@property --muted-fg { syntax: "<color>"; inherits: true; initial-value: #9ba0a8; }
+@property --border { syntax: "<color>"; inherits: true; initial-value: #2c3037; }
+
 :root {
   --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
   --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
@@ -13,6 +20,7 @@
   --secondary-fg: oklch(0.96 0.005 260);
   --muted: oklch(0.24 0.01 260);
   --muted-fg: oklch(0.68 0.01 260);
+  --soft-fg: oklch(0.8 0.008 260);
   --accent: oklch(0.26 0.015 260);
   --accent-fg: oklch(0.96 0.005 260);
   --border: oklch(0.3 0.012 260);
@@ -156,7 +164,7 @@ html {
 .navbar__inner {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  max-width: 1152px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 1rem;
 }
@@ -815,15 +823,28 @@ article blockquote p {
 }
 
 article table {
+  display: table;
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 1.5rem;
 }
 
+/* lines only between the rows, and no empty header */
+article tr,
+article tr:nth-child(2n) {
+  background: none;
+  border: 0;
+}
+
+article thead tr:not(:has(th:not(:empty))) {
+  display: none;
+}
+
 article th,
 article td {
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 1rem 0.75rem 0;
   text-align: left;
+  border: 0;
   border-bottom: 1px solid var(--border);
   font-family: var(--font-ui);
   font-size: 0.875rem;
@@ -1053,4 +1074,23 @@ pre[class*="codeBlockContent"] code {
   .container-max {
     padding: 0 1.5rem;
   }
+}
+
+/* screens of the Aciduino display, two on a line */
+.screens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1rem;
+  max-width: 720px;
+  margin: 1.5rem 0;
+}
+
+.screens img {
+  display: block;
+  width: 100%;
+  max-width: 352px;
+  height: auto;
+  margin: 0;
+  border-radius: 0.5rem;
+  image-rendering: pixelated;
 }

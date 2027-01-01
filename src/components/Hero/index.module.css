@@ -1,169 +1,79 @@
-.heroWrapper {
-  width: 100%;
-  position: relative;
-  overflow: hidden;
-}
-
 .hero {
-  padding: 5rem 0;
-  text-align: center;
-  position: relative;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-  background-image: var(--hero-bg-image, url(/img/heroBackground.svg));
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 3rem 1rem 1rem;
 }
 
-[data-theme="dark"] {
-  --hero-bg-image: url(/img/heroBackgroundDark.svg);
+.text {
+  max-width: 46rem;
 }
 
-.heroBackground {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
-  z-index: 1;
-}
-
-.heroBackground::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in oklab, var(--bg) 60%, transparent) 0%,
-    var(--bg) 100%
-  );
-}
-
-.heroContent {
-  position: relative;
-  z-index: 2;
-  max-width: 900px;
-  padding: 0 1.5rem;
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 9999px;
-  border: 1px solid color-mix(in oklab, var(--primary) 30%, transparent);
-  background: color-mix(in oklab, var(--primary) 10%, transparent);
-  padding: 0.25rem 0.75rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.125em;
+.kind {
+  margin: 0 0 0.75rem;
+  font-weight: 550;
   color: var(--primary);
-  margin-bottom: 1rem;
-  opacity: 0;
-  animation: fadeInUp 0.8s ease forwards;
 }
 
-.title {
-  font-family: var(--font-mono);
-  font-size: 2.25rem;
+.hero h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 5.5rem);
   font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
   color: var(--fg);
-  margin: 0 0 1rem;
-  opacity: 0;
-  animation: fadeInUp 0.8s ease 0.1s forwards;
 }
 
-.heroSubtitle {
-  font-family: var(--font-ui);
-  font-size: 1.125rem;
-  font-weight: 400;
-  line-height: 1.75;
-  color: var(--muted-fg);
-  max-width: 640px;
-  margin: 0 auto 2rem;
-  opacity: 0;
-  animation: fadeInUp 0.8s ease 0.2s forwards;
+.subtitle {
+  max-width: 36rem;
+  margin: 1.25rem 0 2rem;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  color: var(--soft-fg);
 }
 
-.heroActions {
-  opacity: 0;
-  animation: fadeInUp 0.8s ease 0.3s forwards;
+.note {
+  margin: 1rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--soft-fg);
 }
 
-.heroActions :global(.button) {
-  font-family: var(--font-ui);
-  font-weight: 500;
-  font-size: 0.875rem;
+.hero > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 24px 32px rgb(0 0 0 / 0.35));
 }
 
-.heroActions :global(.button--outline) {
-  background: transparent;
-  border-color: var(--primary);
-  color: var(--primary);
+.withPicture {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
 }
 
-.heroActions :global(.button--outline:hover) {
-  background: color-mix(in oklab, var(--primary) 15%, transparent);
-  color: var(--primary);
-  border-color: var(--primary);
+.screen {
+  padding-bottom: 4rem;
 }
 
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.screen .kind {
+  color: inherit;
 }
 
 @media (min-width: 640px) {
-  .title {
-    font-size: 3rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .title {
-    font-size: 3.75rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .title {
-    font-size: 4.5rem;
-  }
-}
-
-@media screen and (max-width: 996px) {
   .hero {
-    padding: 2rem 0;
-    min-height: 360px;
-  }
-
-  .heroSubtitle {
-    font-size: 1rem;
+    padding: 5rem 1.5rem 2rem;
   }
 }
 
-@media screen and (max-width: 768px) {
-  .hero {
-    min-height: 320px;
-    padding: 1.5rem 0;
+@media (min-width: 996px) {
+  .withPicture {
+    grid-template-columns: 5fr 7fr;
+    gap: 4rem;
   }
 
-  .eyebrow,
-  .title,
-  .heroSubtitle,
-  .heroActions {
-    animation: none;
-    opacity: 1;
+  .screen {
+    min-height: calc(100vh - 4rem);
+    padding: 4rem 1.5rem;
   }
 }

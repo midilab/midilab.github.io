@@ -104,6 +104,19 @@
     color: var(--fg);
 }
 
+/* only words: a line of a spec sheet, not a box */
+.plain {
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.plain .cardContent {
+    padding: 1.25rem 0 0.5rem;
+}
+
 /* ============================================
  * CARD ROW VARIANT
  * ============================================ */
