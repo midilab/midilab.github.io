@@ -4,7 +4,7 @@
 
 - shop, with the uONE desktop and Eurorack
 - µLink product page and docs, and the LINK module in the µCtrl docs
-- Aciduino v2.1: product page, docs of the new interface, and the old one as legacy
+- what is new in Aciduino v2.1, on its product page
 - the menu links to all of this
 
 To bring everything back:
@@ -14,6 +14,14 @@ git apply --3way drafts/in-development.patch
 ```
 
 To take it out again: `git apply -R drafts/in-development.patch`.
+
+## When Aciduino v2.1 is released
+
+Its docs are already on the site, in `docs/sequencer/aciduino-v2-1`, marked as in development:
+
+- Take the "In development" note out of `index.mdx`, and point the download to the release.
+- Take "in development" out of its card in `docs/index.mdx`.
+- Change the manual link and the download on `src/pages/aciduino.mdx`.
 
 ## Before the shop opens
 

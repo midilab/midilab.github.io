@@ -48,9 +48,6 @@ Aciduino V2 is the first official [uMODULAR](https://github.com/midilab/uMODULAR
 | ESP32 + Ext1 | `#include "src/ports/esp32/wroom-ext1.h"` |
 | Midilab Mega | `#include "src/ports/avr/midilab_mega.h"` |
 
-![Aciduino V2 Mega](https://raw.githubusercontent.com/midilab/aciduino/master/v2/hardware/imgs/aciduino_v2-avr_mega_bb.png)
-![Aciduino V2 ESP32](https://raw.githubusercontent.com/midilab/aciduino/master/v2/hardware/imgs/aciduino_v2-esp32_bb.png)
-
 ---
 
 ## Download
@@ -226,7 +223,19 @@ midiControllerComponent.set303Control("filter", 74);
 
 ## Assembly
 
-Build on a solderless breadboard. Key steps:
+Build on a solderless breadboard.
+
+### Wiring
+
+Arduino Mega:
+
+![Wiring of Aciduino on a protoboard with an Arduino Mega](https://raw.githubusercontent.com/midilab/aciduino/master/v2/hardware/imgs/aciduino_v2-avr_mega_bb.png)
+
+ESP32:
+
+![Wiring of Aciduino on a protoboard with an ESP32](https://raw.githubusercontent.com/midilab/aciduino/master/v2/hardware/imgs/aciduino_v2-esp32_bb.png)
+
+### Key steps
 
 1. Place buttons, knobs, and power lines
 2. Enlarge two holes for pot base support on the (+) power rail

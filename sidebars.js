@@ -23,6 +23,11 @@ const sidebars = {
           id: 'sequencer/aciduino-v2/index',
           label: 'Aciduino V2',
         },
+        {
+          type: 'doc',
+          id: 'sequencer/aciduino-v2-1/index',
+          label: 'Aciduino V2.1',
+        },
       ],
     },
     {
