@@ -1,0 +1,65 @@
+---
+slug: uone
+title: "uONE: one open board, many firmwares"
+description: An open hardware board for music firmwares, as a desktop instrument and as a Eurorack module. Aciduino is its first official firmware. Join the watchlist.
+tags: [uone, aciduino, in-development]
+image: /img/uone/uone-desktop.webp
+date: 2027-01-01T12:00
+---
+
+import { UoneWatchlist } from '@site/src/components/Watchlist';
+
+Pads, knob, display, MIDI, gates and audio on one open board, and the firmware decides which instrument it is. That is uONE, and **Aciduino is its first official firmware**.
+
+It comes in two versions, one for your desk and one for your rack. It is not for sale yet. Here is how it looks so far, and there is a [watchlist](/blog/uone#watchlist) if you want one.
+
+![uONE desktop in cream and blue grey, with a display, 16 pads, a knob and a d-pad](/img/uone/uone-desktop.webp)
+
+{/* truncate */}
+
+These pictures are computer renders, and the display is an example. No board was made yet, so details can change.
+
+## One board, many firmwares
+
+A sequencer today, something else tomorrow. uONE is not tied to one app: connect the USB-C, load another firmware, and you have another instrument with the same pads, knob and jacks.
+
+**Aciduino comes first.** It is the official firmware that uONE starts with: a sequencer with mono, poly and drum tracks, generators and live effects. See [what is new in v2.1](/blog/aciduino-v2-1).
+
+**The next one can be yours.** The board is open, and so are the libraries to write for it: [µClock](/uClock) for the timing, [µCtrl](/uCtrl) for the pads, the display and the MIDI, and [µLink](/blog/ulink) for more modules. If you have a firmware that would fit, come and talk to us on [Discord](https://discord.gg/EzbaPqwCJG).
+
+## Desktop
+
+An instrument in a box of its own, about 11 x 10 cm, with the jacks and the USB at the back. The case is 3D printed.
+
+![uONE desktop taken apart: top case, board and the two side rails](/img/uone/uone-desktop-exploded.webp)
+
+## Eurorack
+
+The same board as a module, 3U and 20 HP. It runs the same firmwares, and every jack is on the front.
+
+![uONE as a Eurorack module, with patch cables and USB on the front](/img/uone/uone-eurorack-cables.webp)
+
+## Inside both
+
+| | Desktop and Eurorack |
+|--|--|
+| **Play** | 16 pads with lights, d-pad, a smooth endless knob, 3 keys and SHIFT |
+| **See** | 2.42 inch OLED display |
+| **MIDI** | in and out on 3.5 mm jacks, and a USB-C port for keyboards and controllers |
+| **Modular** | clock in and 2 gate outputs |
+| **Sound** | stereo audio output |
+| **Brain** | ESP32-S3 with 16 MB of flash and 8 MB of PSRAM |
+| **Memory** | microSD card, for what each firmware needs to save |
+| **Grow** | two ports for [µLink](/blog/ulink) modules |
+
+## Where it is
+
+**Done:** the design of the board, and of the case and front panel for both versions. It is all open, [on GitHub](https://github.com/midilab/uMODULAR/tree/develop/v2/brain/esp32).
+
+**Still to do:** make and test the first boards, print the first cases, and bring [Aciduino v2.1](/blog/aciduino-v2-1) to the board, with its gate and audio outputs.
+
+<UoneWatchlist />
+
+## Can't wait?
+
+Start with Aciduino today: build one on a breadboard with the [documentation](/docs/sequencer/aciduino-v2/), or get the [PCB of the first version](https://pushermanproductions.com/products/midilab-aciduino-303-style-midi-sequencer-pcb-only?_pos=1&_sid=19a45a8e5&_ss=r) from Pusherman.

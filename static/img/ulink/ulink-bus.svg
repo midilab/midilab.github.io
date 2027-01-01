@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="A brain with two buses. Modules that follow the clock are on I2C-A, and modules that a player touches are on I2C-B">
+  <rect width="1200" height="900" fill="#11151c"/>
+  <g font-family="'Space Grotesk','Inter',system-ui,sans-serif" fill="#f1f3f6">
+    <g fill="none" stroke-width="12">
+      <path d="M380 325H460M750 325H830" stroke="#a6ef3c"/>
+      <path d="M380 655H460M750 655H830" stroke="#8b98ad"/>
+    </g>
+    <rect x="60" y="230" width="320" height="520" rx="20" fill="#1d2430" stroke="#a6ef3c" stroke-width="4"/>
+    <text x="92" y="312" font-size="52" font-weight="700">brain</text>
+    <text x="92" y="358" font-size="28" fill="#a5aebd">runs your app</text>
+    <text x="92" y="630" font-size="28" fill="#a5aebd">ESP32, RP2040,</text>
+    <text x="92" y="670" font-size="28" fill="#a5aebd">Teensy, STM32,</text>
+    <text x="92" y="710" font-size="28" fill="#a5aebd">Linux</text>
+    <g fill="#1d2430" stroke="#3b4556" stroke-width="3">
+      <rect x="460" y="230" width="290" height="190" rx="16"/><rect x="830" y="230" width="310" height="190" rx="16"/>
+      <rect x="460" y="560" width="290" height="190" rx="16"/><rect x="830" y="560" width="310" height="190" rx="16" stroke-dasharray="12 10"/>
+    </g>
+    <g font-size="38" font-weight="700"><text x="488" y="318">cv16</text><text x="858" y="318">gate16</text><text x="488" y="648">track_strip</text><text x="858" y="648">your module</text></g>
+    <g font-size="28" fill="#a5aebd"><text x="488" y="368">16 CV outs</text><text x="858" y="368">16 gate outs</text><text x="488" y="698">24 pads, LEDs</text><text x="858" y="698">one header file</text></g>
+    <text x="460" y="200" font-size="32" font-weight="700" fill="#a6ef3c">I2C-A + SYNC: follows the clock</text>
+    <text x="460" y="530" font-size="32" font-weight="700" fill="#b8c2d2">I2C-B + IRQ: what you touch</text>
+  </g>
+</svg>

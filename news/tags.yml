@@ -1,0 +1,16 @@
+aciduino:
+  label: Aciduino
+  permalink: /aciduino
+  description: News about the Aciduino sequencer
+ulink:
+  label: µLink
+  permalink: /ulink
+  description: News about the µLink protocol and library
+uone:
+  label: uONE
+  permalink: /uone
+  description: News about the uONE board
+in-development:
+  label: In development
+  permalink: /in-development
+  description: Things that are not released yet

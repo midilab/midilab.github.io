@@ -1,0 +1,60 @@
+---
+slug: ulink
+title: "µLink: one brain, many modules, one cable"
+description: A new protocol and library to build an instrument out of separate boards that work as a single device.
+tags: [ulink, in-development]
+image: /img/ulink/ulink-bus.png
+date: 2026-12-18T12:00
+---
+
+What if the pads, the CV outputs and the gates of your instrument were separate boards, and you only had to plug them in? That is µLink, the new library that connects the boards of µMODULAR v2.
+
+![A brain with two buses: CV and gate modules on I2C-A, pads on I2C-B](/img/ulink/ulink-bus.svg)
+
+{/* truncate */}
+
+## How it works
+
+A **brain** runs your app. Each **module** has a small microcontroller of its own, and describes itself as a list of parameters. Your code sets and gets them, and doesn't need to know how the board works inside:
+
+```cpp
+// which module, which parameter, value
+uLink.setParam(CV, CV16_OUT + 3, pitch);
+uint16_t held = uLink.getParam(STRIP, STRIP_BUTTON + 5);
+```
+
+- **It never waits.** Both calls return at once, so you can use them inside a [µClock](/uClock) callback
+- **It is tight on the clock.** Values are sent one tick ahead, and one pulse plays them on all the modules at the same moment
+- **No addresses, no jumpers.** The brain finds the modules. One that loses its power gets its values back when it returns
+- **Updates over the cable.** The protocol lets the brain update the firmware of a module
+
+## The cable
+
+Five wires, on a JST-PH connector, from one module to the next: ground, 3.3 V, the two wires of I²C, and one more. On the first port that extra wire is a clock pulse, for CV and gates. On the second one it is how a module says "somebody touched me", for pads, pots and encoders.
+
+## The first modules
+
+| Module | What it has |
+|--------|-------------|
+| `track_strip` | 24 buttons and 24 LEDs |
+| `gate16` | 16 gate outputs |
+| `cv16` | 16 CV outputs |
+| `cv8gate8` | 8 CV and 8 gate outputs |
+
+You can make your own too. One header file describes it to the brain and to its own firmware, and you don't change the library.
+
+## Where it is
+
+**Working, on a simulated bus:** the protocol, finding modules, parameters, events, clock sync, and firmware updates with power cuts in the middle.
+
+**Still to do:** run it on real hardware for the first time, and make the boards and the firmware of the modules. Until then, the protocol can change.
+
+## Read it, and tell us
+
+µLink is plain C with a class for Arduino on top, under the MIT license. It works by itself or inside [µCtrl](/uCtrl).
+
+- [Repository, with examples for a brain and a module](https://github.com/midilab/uLink/tree/develop)
+- [The protocol](https://github.com/midilab/uLink/blob/develop/PROTOCOL.md)
+- [The modules](https://github.com/midilab/uLink/blob/develop/MODULES.md)
+
+This is the best moment to say what you would change. We are on [Discord](https://discord.gg/EzbaPqwCJG).

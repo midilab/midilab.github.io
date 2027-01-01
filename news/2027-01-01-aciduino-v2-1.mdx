@@ -1,0 +1,88 @@
+---
+slug: aciduino-v2-1
+title: "Aciduino v2.1: poly tracks and a new interface"
+description: What is coming in Aciduino v2.1. Chords on each step, 8 pages one pad away, live effects and longer tracks.
+tags: [aciduino, in-development]
+image: /img/aciduino/aciduino-v2.1-screens.webp
+date: 2027-01-01T11:00
+---
+
+Aciduino learned to play chords, and it has a new interface: everything in 8 pages, each one pad away. Version 2.1 is still in development, and this is where it is today.
+
+<div className="screens">
+  <img src="/img/aciduino/screens/step.png" alt="Step page of a mono track" width="544" height="288" />
+  <img src="/img/aciduino/screens/perform.png" alt="Perform page with live effects and mutes" width="544" height="288" />
+</div>
+
+{/* truncate */}
+
+## Poly tracks
+
+Aciduino started as a clone of the TB-303 and TR-808 sequencers, so it had two types of track. Now there is a third one, for chords. Write them step by step or play them live: notes that you play together stay on the same step, and turning a step on or off changes the whole chord.
+
+You have 8 tracks, and each one can be mono, poly or drum. It starts with 4 mono, 2 poly and 2 drum tracks.
+
+Live recording is smoother too. Each note goes to its closest step and keeps the length that you played.
+
+## Everything in 8 pages
+
+Hold **SHIFT** and press a pad. The first 8 open a page, the last 8 select a track. While you hold it, the screen shows the map:
+
+<div className="screens">
+  <img src="/img/aciduino/screens/map.png" alt="Map of the pages and tracks, shown while SHIFT is held" width="544" height="288" />
+  <img src="/img/aciduino/screens/keys.png" alt="Keys page" width="544" height="288" />
+  <img src="/img/aciduino/screens/generate.png" alt="Generate page" width="544" height="288" />
+  <img src="/img/aciduino/screens/pattern-wait.png" alt="Pattern page, with a pattern waiting for its moment" width="544" height="288" />
+</div>
+
+| Pad | Page | What for |
+|-----|------|----------|
+| 1 | STEP | write the pattern, step by step |
+| 2 | KEYS | play the track, and record it |
+| 3 | TRACK | everything about the selected track, and its 16 MIDI controls |
+| 4 | GENERATE | acid and euclidean patterns |
+| 5 | PATTERN | change, copy and chain patterns |
+| 6 | PERFORM | live effects and mutes |
+| 7 | | reserved, for DJing in sync with the sequencer |
+| 8 | SETUP | session, clock, shuffle, rec input |
+
+What each pad does is on the screen, in the same place as the pad. Boards without pads have the same pages, with a cursor. This interface is for the uONE and the ESP32 boards. Arduino Mega and the protoboard builds keep the one that you know.
+
+## Made to play live
+
+- **Live effects:** loop, roll, fill, octave, reverse and drop, while you hold a pad. Your pattern is never changed
+- **Mutes:** at once, or all together on the next bar
+- **Patterns that wait:** the next one comes on the beat, the bar or the end. Change all the tracks or only some, and chain up to 16
+- **Reload:** one press brings the saved pattern back, so destroy it without fear
+- **Generators with undo:** if you don't like the result, your notes come back
+
+## More room
+
+| Board | Steps per track |
+|-------|-----------------|
+| ESP32-S3, Teensy 3.6, Teensy 4 | 1024 |
+| ESP32 | 512 |
+| Other 32 bit boards | 256 |
+| Arduino Mega | 64 |
+
+With a microSD card, each session has up to 255 patterns.
+
+The sequencer itself is now a library, [uStepSeq](https://github.com/midilab/aciduino/tree/develop/v2/AciduinoV2/src/uStepSeq). To add your own type of track, or your own generator, you write one small file.
+
+## Where it is
+
+**Working:** poly tracks, the new interface, live effects, generators, patterns, sessions on the SD card.
+
+**Still to do:** the DJ page, saving the pattern chain with the session, CV and gate outputs, sound from the board itself, and the port for the new [uONE](/blog/uone), where Aciduino is the first official firmware.
+
+## Try it
+
+It is on the `develop` branch. Save the `/ACIDUINO` folder of your SD card before you update, because the first boot converts your patterns to the new format.
+
+```console
+git clone -b develop https://github.com/midilab/aciduino.git
+cd aciduino/
+git submodule update --init --recursive
+```
+
+Then read the [manual of the new interface](https://github.com/midilab/aciduino/blob/develop/v2/docs/aciduinoV2-8-pages-user_manual.md). If something breaks on your board, tell us on [Discord](https://discord.gg/EzbaPqwCJG) or open an [issue](https://github.com/midilab/aciduino/issues). If you want the stable one, [v2.0.0](https://github.com/midilab/aciduino/releases) is still the latest release.
