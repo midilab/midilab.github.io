@@ -8,10 +8,11 @@ date: 2027-01-01T12:00
 ---
 
 import { UoneWatchlist } from '@site/src/components/Watchlist';
+import Pictures from '@site/src/components/Pictures';
 
 Pads, knob, display, MIDI, gates and audio on one open board, and the firmware decides which instrument it is. That is uONE, and **Aciduino is its first official firmware**.
 
-It comes in two versions, one for your desk and one for your rack. It is not for sale yet. Here is how it looks so far, and there is a [watchlist](/blog/uone#watchlist) if you want one.
+It comes for your desk or for your rack, each in three models. It is not for sale yet. Here is how it looks so far, and there is a [watchlist](/blog/uone#watchlist) if you want one.
 
 ![uONE desktop in cream and blue grey, with a display, 16 pads, a knob and a d-pad](/img/uone/uone-desktop.webp)
 
@@ -29,15 +30,100 @@ A sequencer today, something else tomorrow. uONE is not tied to one app: connect
 
 ## Desktop
 
-An instrument in a box of its own, about 11 x 10 cm, with the jacks and the USB at the back. The case is 3D printed.
+![uONE desktop seen by the person who plays it](/img/uone/uone-desktop-front.webp)
 
-![uONE desktop taken apart: top case, board and the two side rails](/img/uone/uone-desktop-exploded.webp)
+An instrument in a box of its own, about 11 x 10 cm, with the jacks and the USB at the back.
+
+There are three models. The board inside is the same, so they all run the same firmwares. What changes is the look, the pads and the knob.
+
+<Pictures
+  items={[
+    {
+      src: '/img/uone/uone-desktop.webp',
+      size: [1200, 900],
+      name: 'uONE',
+      text: 'Cream and blue grey. Pads with hard edges, and a round light below each one.',
+      alt: 'uONE desktop in cream, with blue grey sides',
+    },
+    {
+      src: '/img/uone/uone-desktop-xs.webp',
+      size: [1200, 900],
+      name: 'uONE XS',
+      text: 'Light grey. Soft pads, a big low knob, and a case that leans 8° towards you.',
+      alt: 'uONE XS desktop in light grey, with a large dark knob',
+    },
+    {
+      src: '/img/uone/uone-desktop-night.webp',
+      size: [1200, 900],
+      name: 'NIGHT',
+      text: 'Black. Larger pads that light up whole, a round d-pad, and a window over the display.',
+      alt: 'NIGHT desktop in black, with white pads, some of them lit in red',
+    },
+  ]}
+/>
+
+The first one we will build is the uONE. XS and NIGHT are designs for later: tell us on [Discord](https://discord.gg/EzbaPqwCJG) which one you like.
 
 ## Eurorack
 
+![uONE as a Eurorack module, with patch cables and USB on the front](/img/uone/uone-eurorack-cables.webp)
+
 The same board as a module, 3U and 20 HP. It runs the same firmwares, and every jack is on the front.
 
-![uONE as a Eurorack module, with patch cables and USB on the front](/img/uone/uone-eurorack-cables.webp)
+The three models are here too:
+
+<Pictures
+  items={[
+    {
+      src: '/img/uone/uone-eurorack.webp',
+      size: [1100, 1188],
+      name: 'uONE',
+      text: 'Cream, with the jacks on a blue grey block.',
+      alt: 'uONE Eurorack module in cream, with a blue grey jack block',
+    },
+    {
+      src: '/img/uone/uone-eurorack-xs.webp',
+      size: [1100, 1188],
+      name: 'uONE XS',
+      text: 'Light grey, with the soft pads and the big low knob.',
+      alt: 'uONE XS Eurorack module in light grey, with a large dark knob',
+    },
+    {
+      src: '/img/uone/uone-eurorack-night.webp',
+      size: [1100, 1188],
+      name: 'NIGHT',
+      text: 'Black, with the pads that light up whole and the round d-pad.',
+      alt: 'NIGHT Eurorack module in black, with white pads, some of them lit in red',
+    },
+  ]}
+/>
+
+## The 3D printed case
+
+The case, the front panel, the pads and the knob are 3D printed, and you can make them at home. No part needs supports. PETG is the best material for it, and PLA works too.
+
+<Pictures
+  items={[
+    {
+      src: '/img/uone/uone-desktop-exploded.webp',
+      size: [1000, 1250],
+      name: 'Desktop',
+      text: 'Two rails hold the board by its sides, and the top closes over it. The screws come from below, so you see none.',
+      alt: 'uONE desktop taken apart: top, pads, board, side rails and screws',
+    },
+    {
+      src: '/img/uone/uone-eurorack-exploded.webp',
+      size: [1000, 1250],
+      name: 'Eurorack',
+      text: 'Two bars hold the board against the panel, and a solid block takes the pull of the cables.',
+      alt: 'uONE Eurorack module taken apart: jack block, panel, pads, board and two bars',
+    },
+  ]}
+/>
+
+Even the lights are simple: a short piece of clear filament carries each LED to the top.
+
+The Blender files of all the models are open, with the files to print the desktop uONE, [on GitHub](https://github.com/midilab/uMODULAR/tree/develop/v2/brain/esp32/case). We did not print a case yet, so wait for our first test before you print yours.
 
 ## Inside both
 
@@ -54,7 +140,7 @@ The same board as a module, 3U and 20 HP. It runs the same firmwares, and every 
 
 ## Where it is
 
-**Done:** the design of the board, and of the case and front panel for both versions. It is all open, [on GitHub](https://github.com/midilab/uMODULAR/tree/develop/v2/brain/esp32).
+**Done:** the design of the board, and of the case and front panel in the three models. It is all open, [on GitHub](https://github.com/midilab/uMODULAR/tree/develop/v2/brain/esp32).
 
 **Still to do:** make and test the first boards, print the first cases, and bring [Aciduino v2.1](/blog/aciduino-v2-1) to the board, with its gate and audio outputs.
 

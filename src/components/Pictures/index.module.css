@@ -1,0 +1,43 @@
+.pictures {
+  display: grid;
+  gap: 1.5rem 1rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.pictures figure {
+  margin: 0;
+}
+
+.pictures a {
+  display: block;
+}
+
+.pictures img {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+
+.pictures figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--muted-fg);
+}
+
+.pictures strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  color: var(--fg);
+}
+
+@media (min-width: 560px) {
+  .pictures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
