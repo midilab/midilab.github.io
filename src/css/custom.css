@@ -1238,3 +1238,8 @@ pre[class*="codeBlockContent"] code {
   border-radius: 0.5rem;
   image-rendering: pixelated;
 }
+
+/* names like TB-303 stay on one line */
+.nowrap {
+  white-space: nowrap;
+}
