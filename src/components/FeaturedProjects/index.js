@@ -18,11 +18,10 @@ export default function FeaturedProjects() {
         <div className={styles.text}>
           <h2>JC-303</h2>
           <p>
-            The sound of acid in your DAW: a bass line synth in the spirit of the TB-303, with eight
-            filter models, overdrive, a mod matrix and a step sequencer inside.
+            The 303 for everyone: a free TB-303 clone with mods from its community, an AI overdrive
+            trained on real pedals and amps, and an acid sequencer inside.
           </p>
-          {/* sum of all the files of the JC-303 releases on GitHub, January 2027 */}
-          <p>Free for Windows, macOS and Linux. More than 68,000 downloads.</p>
+          <p>Open source, for Windows, macOS and Linux. More than 68,000 downloads.</p>
           <Link className="button button--lg" to="/jc303">
             Download JC-303 <ArrowRight className="icon-sm" />
           </Link>
