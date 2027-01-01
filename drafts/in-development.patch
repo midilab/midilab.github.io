@@ -552,7 +552,7 @@ index 0000000..fc170ee
 +  ['See', '2.42 inch OLED display'],
 +  ['MIDI', 'in and out on 3.5 mm jacks, and a USB-C port for keyboards and controllers'],
 +  ['Modular', 'clock in and 2 gate outputs'],
-+  ['Sound', 'stereo audio output'],
++  ['Sound', '32-bit stereo audio output'],
 +  ['Brain', 'ESP32-S3 with 16 MB of flash and 8 MB of PSRAM'],
 +  ['Memory', 'microSD card, for what each firmware needs to save'],
 +  ['Grow', <>two ports for <Link to="/uLink">µLink</Link> modules</>],
