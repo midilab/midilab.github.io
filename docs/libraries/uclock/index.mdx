@@ -23,16 +23,27 @@ The absence of real-time features necessary for creating professional-level embe
 
 ---
 
+## New in v2.4
+
+- **[Strict external mode](#strict-or-non-strict)**: a new way to follow external clocks, made for modular and eurorack
+- **External sync on time again**: v2.3.0 was playing around 13 ms ahead of a 24 PPQN clock at 120 BPM
+- **Raspberry Pico 2** support (RP2350), and timing fixes on every board
+- **Shuffle that stays in place**, also when you turn it on and off while playing
+- **[Restart](#restarting-while-playing)** or **[go to any position](#going-to-a-position)** of the song while playing, and **[align to a beat](#aligning-to-a-beat)**
+- **Smaller basic clock**: [only the features you use](#memory-usage) take memory
+
+Coming from v2.3? Read [what changes for you](#from-v23-to-v24). All the details are on the [release notes](https://github.com/midilab/uClock/releases/tag/v2.4.0).
+
 ## Features
 
 - **Hardware-interrupt timing** for precise BPM generation
 - **Flexible PPQN resolutions** — from 1 to 960 pulses per quarter note
 - **Callback architecture** — PPQN output, step, sync, start/stop/pause/continue
-- **External sync** — slave to MIDI clock or other external sources
+- **External sync** — slave to MIDI clock, modular clocks or other external sources
 - **Shuffle & groove** — per-track swing templates (MPC60, TR-909, custom)
 - **Multi-track step sequencer** — independent sequences with individual shuffle
 - **Multiple sync outputs** — drive different devices at different resolutions simultaneously
-- **Concurrency-safe API** — built-in atomic operations + `ATOMIC()` macro for shared resources
+- **Concurrency-safe API** — call it from your `loop()` or from the callbacks
 - **Software timer mode** — for unsupported boards or to avoid interrupt conflicts
 
 ## Supported Platforms
@@ -41,8 +52,8 @@ The absence of real-time features necessary for creating professional-level embe
 |--------|--------|
 | **AVR** | ATmega168/328, ATmega16u4/32u4, ATmega2560 |
 | **ARM** | Teensy (all versions), STM32XX, Seeed Studio XIAO M0 |
-| **ESP32** | All ESP32 family boards |
-| **RP2040** | Raspberry Pi Pico and compatible boards |
+| **ESP32** | All ESP32 family boards, on the arduino-esp32 core 3.x or newer |
+| **RP2040/RP2350** | Raspberry Pico, Pico 2 and compatible boards, on the [Arduino-Pico core](https://github.com/earlephilhower/arduino-pico) |
 
 ---
 
@@ -55,7 +66,7 @@ Add to your `platformio.ini`:
 ```ini
 [env:...]
 lib_deps =
-    midilab/uClock@^2.3.0
+    midilab/uClock@^2.4.0
 ```
 
 Build the project — PlatformIO installs dependencies automatically.
@@ -65,6 +76,26 @@ Build the project — PlatformIO installs dependencies automatically.
 1. Open **Library Manager** (Tools → Manage Libraries)
 2. Search for `uclock`
 3. Click **Install** on the latest version
+
+### From the terminal
+
+With PlatformIO, here for an Arduino Uno. Write your code on `src/main.cpp`, with `#include <Arduino.h>` on the first line:
+
+```sh
+mkdir my_clock && cd my_clock
+pio project init --board uno --project-option "lib_deps=midilab/uClock@^2.4.0"
+pio run --target upload
+```
+
+With Arduino CLI, write your code on `my_clock/my_clock.ino`:
+
+```sh
+arduino-cli lib install uClock
+arduino-cli compile --fqbn arduino:avr:uno my_clock
+arduino-cli upload --fqbn arduino:avr:uno -p /dev/ttyACM0 my_clock
+```
+
+The [README](https://github.com/midilab/uClock#installation) has the options for the other boards, the ones Raspberry Pico needs on PlatformIO, and how to compile the examples.
 
 ---
 
@@ -76,7 +107,7 @@ Determines the timing resolution of your clock:
 
 | Resolution | Typical Use |
 |------------|-------------|
-| PPQN_1, 2, 4, 8, 12 | Modular synthesis sync standards |
+| PPQN_1, 2, 4, 8, 12, 16 | Modular synthesis sync standards |
 | PPQN_24 | Standard MIDI sync (24 pulses per beat) |
 | PPQN_48 | Vintage drum machines, Korg DIN Sync |
 | PPQN_96 | High-resolution internal clock (default) |
@@ -91,10 +122,13 @@ uClock triggers your code at precise intervals through callbacks:
 | `setOnOutputPPQN()` | Main clock pulse — drive sequencers, process MIDI |
 | `setOnStep()` | 16th note intervals — step sequencers, drum patterns |
 | `setOnSync()` | Custom sync outputs — multiple device sync, modular CV |
+| `setOnOutputPPQNEnd()` | End of each tick, after all the callbacks above — send at once everything queued on the tick |
 | `setOnClockStart()` | Clock start event — initialize sequences, send MIDI start |
 | `setOnClockStop()` | Clock stop event — reset states, send MIDI stop |
 | `setOnClockPause()` | Clock pause event |
 | `setOnClockContinue()` | Clock continue event — resume from pause |
+
+Set your callbacks before `start()`.
 
 ---
 
@@ -217,7 +251,11 @@ void setup() {
 void loop() {}
 ```
 
-Available sync resolutions: any PPQN value ≤ the configured `outputPPQN`.
+Available sync resolutions: any PPQN value that divides the output one evenly. At 96 PPQN output that is all of them up to 96. At 960, all but 384. The others are ignored, so call `setOutputPPQN()` before `setOnSync()`.
+
+:::caution ESP32
+Call `setOnSync()` before `start()`. The clock runs on its own task there, and could read the sync outputs while they are changing.
+:::
 
 ---
 
@@ -295,11 +333,14 @@ This is the fundamental principle behind groove templating in step sequencers.
 The range depends on your output PPQN:
 
 ```
-min_shuffle = -(output_ppqn / 4) - 1
+min_shuffle = -(output_ppqn / 4) + 1
 max_shuffle = +(output_ppqn / 4) - 1
 
 Example with PPQN_96: -23 to +23 ticks per step
 ```
+
+- Values out of the range are played as the closest limit. They are stored in 8 bits, so above 480 PPQN they are also limited to -128 to +127.
+- Steps never cross: one that should play before the step that comes before it, like the second one of `{12, -12}` at 96 PPQN, plays right after it.
 
 ### MPC60 Groove Example
 
@@ -309,7 +350,7 @@ Example with PPQN_96: -23 to +23 ticks per step
 #define TRACKS_SIZE 8
 
 void onStepCallback(uint32_t step, uint8_t track) {
-    int8_t shuffle_len = uClock.getShuffleLength(track);
+    int16_t shuffle_len = uClock.getShuffleLength(track);
     uint8_t step_len = getNoteLength(step, track);
     step_len += shuffle_len;
     // use step_len as the new note length
@@ -332,7 +373,7 @@ void setup() {
 
     uClock.init();
 
-    uClock.setShuffleTemplate(templates[3], 0);  // 62% on track 0
+    uClock.setShuffleTemplate(templates[3], 2, 0);  // 62%, size 2, on track 0
     uClock.setShuffle(true, 0);
 
     uClock.start();
@@ -346,32 +387,200 @@ void setShuffle(bool active, uint8_t track = 0);
 bool isShuffled(uint8_t track = 0);
 void setShuffleSize(uint8_t size, uint8_t track = 0);
 void setShuffleData(uint8_t step, int8_t tick, uint8_t track = 0);
-void setShuffleTemplate(int8_t* shuff, uint8_t size, uint8_t track = 0);
-int8_t getShuffleLength(uint8_t track = 0);
+void setShuffleTemplate(const int8_t* shuff, uint8_t size, uint8_t track = 0);
+
+// note length compensation, 0 if shuffle is off
+int16_t getShuffleLength(uint8_t track = 0);
+// shuffle offset of any step, in ticks
+int8_t getShuffleOffset(uint32_t step, uint8_t track = 0);
 ```
 
 Template size is configurable in `uClock.h` (default: `MAX_SHUFFLE_TEMPLATE_SIZE 16`).
 
 ---
 
-## External Sync & Phase Lock
+## External Sync
 
-Fine-tune synchronization with external clocks:
+Tell uClock which resolution to expect, call `clockMe()` on each pulse, and set the external mode:
 
 ```cpp
 void setup() {
+    uClock.setInputPPQN(uClock.PPQN_24);
+    uClock.init();
     uClock.setClockMode(uClock.EXTERNAL_CLOCK);
-
-    // Lock phase every N quarter notes (default: 1)
-    // Higher values = looser sync but more stable
-    // Lower values = tighter sync but may jitter
-    uClock.setPhaseLockQuartersCount(1);
-
-    // Smooth tempo reading buffer (1-254)
-    // Larger = smoother but slower lock time response
-    uClock.setExtIntervalBuffer(64);
 }
 ```
+
+### Strict or non-strict
+
+There are two ways to sync with an external clock:
+
+- **Non-strict** (default): uClock *follows* the external clock. It has its own clock running, always corrected to match the tempo and the phase of the external one. If the external clock goes away, it keeps playing.
+- **Strict** (optional, new in v2.4): uClock *obeys* the external clock. Each pulse plays its own tick right away and allows only the ticks up to the next pulse. If the external clock stops, uClock waits for it, and goes on from the same step when it is back.
+
+| You need | Pick |
+|----------|------|
+| Modular/analog clocks, or any input below 24 PPQN | Strict |
+| Steps exactly on the pulses, even when the tempo changes a lot | Strict |
+| To stop when the clock stops, without a stop message | Strict |
+| To keep playing if the clock is lost, like a cable pulled out on stage | Non-strict |
+| Smooth shuffle, fast sync outputs or modulation from a clock with a lot of jitter | Non-strict |
+| The smallest sketch | Non-strict |
+| MIDI clock (24 PPQN) from a stable source | Both work well |
+
+```cpp
+uClock.init();
+// if you know the tempo of the external clock, set it here:
+// it can't be changed after setClockMode()
+uClock.setTempo(126);
+uClock.setStrictExternalMode(true); // default: false
+uClock.setClockMode(uClock.EXTERNAL_CLOCK);
+```
+
+How far a step can be from its right place, worst case in milliseconds:
+
+| External clock | Input | Non-strict | Strict |
+|----------------|-------|------------|--------|
+| Steady | 24 PPQN | 0.05 | 0.00 |
+| | 4 PPQN | 0.3 | 0.00 |
+| | 1 PPQN | 1.4 | 0.07 |
+| Tempo going up 50% along 32 beats | 24 PPQN | 0.3 | 0.00 |
+| | 4 PPQN | 8 | 0.00 |
+| | 1 PPQN | 88 | 8 |
+| 3 ms of jitter | 24 PPQN | 5.5 | 3.0 |
+
+These numbers are from a simulation of the real uClock code, not from real boards. The [README](https://github.com/midilab/uClock#non-strict-or-strict-which-one-to-pick) has the complete tables and how they were measured.
+
+When something goes wrong:
+
+| External clock | Non-strict | Strict |
+|----------------|------------|--------|
+| Stops for 3 seconds and is back | Plays 13 to 34 steps alone, then jumps back to the position of the external clock | Waits, and goes on from the same step |
+| Never comes back | Plays forever at the last tempo | Silence |
+| Loses a pulse | One pulse late for each one lost | One pulse late for each one lost, with a gap in the ticks |
+
+If your external clock sends a stop message, as MIDI does, call `uClock.stop()` when you receive it on both modes.
+
+:::note Strict mode is new
+It is still not tested by many people on real hardware. If you use it, please [tell us](https://github.com/midilab/uClock/issues) how it goes with your board and clock source.
+:::
+
+### Phase lock and tempo reading
+
+```cpp
+// Non-strict mode: lock phase every N quarter notes (default: 1)
+// Higher values = looser sync but more stable
+// Lower values = tighter sync but may jitter
+uClock.setPhaseLockQuartersCount(1);
+
+// Smooth getTempo() reading, buffer of 1-254 intervals
+// Larger = smoother but slower to reach the actual tempo
+uClock.setExtIntervalBuffer(64);
+```
+
+On non-strict mode `setExtIntervalBuffer()` changes only what `getTempo()` says, not the clock. On strict mode, with inputs of 24 PPQN or more, it also makes the ticks between pulses more even.
+
+### Pulses processed late
+
+`clockMe()` takes the time of the pulse from the moment you call it. If your pulses wait for something before you process them, like a busy `loop()`, a queue or a USB packet, that wait turns into jitter. If you know when the pulse really arrived, use `clockMeAt()`:
+
+```cpp
+volatile uint32_t pulse_at = 0;
+volatile bool pulse_pending = false;
+
+// interrupt of the clock input pin
+void onClockPin() {
+    pulse_at = micros();
+    pulse_pending = true;
+}
+
+void loop() {
+    if (pulse_pending) {
+        // the interrupt can't change it while we read
+        noInterrupts();
+        uint32_t observed_at = pulse_at;
+        pulse_pending = false;
+        interrupts();
+        uClock.clockMeAt(observed_at); // time in micros()
+    }
+}
+```
+
+This example keeps only the last pulse. If your `loop()` can take longer than the time between two pulses, use a queue to not lose any.
+
+### State of the external clock
+
+Useful to show the sync state on a display, or to decide what to do when the clock is lost:
+
+```cpp
+// time since the last pulse, in microseconds. 0 if there was none
+uint32_t getExternalClockPulseAge();
+// last interval between two pulses used for the tempo, in microseconds
+uint32_t getLastAcceptedExternalInterval();
+
+// strict mode only
+bool isStrictExternalMode();
+bool isExternalClockStalled();        // waiting for the external clock
+uint16_t getExternalTicksRemaining(); // ticks still allowed by the last pulse
+```
+
+---
+
+## Position & Beat
+
+### Restarting while playing
+
+With `resetPosition()` the position goes back to 0 and the clock keeps playing, with no gap and in sync with the external clock. Use it to restart a pattern at the next bar, or for a reset input on a modular setup:
+
+```cpp
+volatile bool restart = false;
+
+// uClock.setOnSync(uClock.PPQN_1, onBeat);
+void onBeat(uint32_t tick) {
+    // first beat of the bar, on 4/4
+    if (restart && tick % 4 == 0) {
+        restart = false;
+        uClock.resetPosition();
+    }
+}
+```
+
+Call it on a beat: the sync outputs and the external pulses keep their places in time, so in the middle of a beat they would not match the new position.
+
+### Going to a position
+
+`resetCountersToPosition()` goes to any position of the song, in ticks of the output resolution. At 96 PPQN, `8 * 4 * 96` is the start of bar 8 on 4/4, counting from 0. Call it after `init()`.
+
+With it you can follow MIDI Song Position, sent in 16th notes before a Continue message:
+
+```cpp
+uint32_t song_position = 0;
+
+void onMidiSongPosition(uint16_t beats) {
+    song_position = (uint32_t)beats * (uClock.getOutputPPQN() / 4);
+}
+
+void onMidiContinue() {
+    uClock.start();
+    uClock.resetCountersToPosition(song_position);
+}
+```
+
+### Aligning to a beat
+
+With `syncInternalClockToBeat()` you tell uClock that a beat just happened, and the internal clock moves its own beat to that place. Use it to nudge uClock to a DJ set, a tap button or a beat detector, without going to external mode:
+
+```cpp
+void onTapButton() {
+    // time of the beat, in micros()
+    uClock.syncInternalClockToBeat(micros());
+}
+```
+
+- The correction goes to the nearest beat and is spread along one whole beat, so there is no jump and no step is skipped or repeated.
+- The time can be a bit in the past, as the one you save on an interrupt. Up to one beat is fine.
+- Only the position changes, not the tempo. Use `setTempo()` for that.
+- It works only on internal mode with the clock running, otherwise it returns `false`.
 
 ---
 
@@ -387,6 +596,16 @@ void stop();
 void pause();                      // toggle pause/continue
 void setClockMode(ClockMode mode); // INTERNAL_CLOCK or EXTERNAL_CLOCK
 ClockMode getClockMode();
+
+// external clock
+void clockMe();                    // call it on each external pulse
+void clockMeAt(uint32_t micros);   // the same, telling when the pulse arrived
+void setStrictExternalMode(bool strict);
+
+// position
+void resetPosition();                         // back to the start, while playing
+bool resetCountersToPosition(uint32_t tick);  // go to any position
+bool syncInternalClockToBeat(uint32_t micros);
 ```
 
 ### Resolution Configuration
@@ -395,9 +614,12 @@ ClockMode getClockMode();
 void setOutputPPQN(PPQNResolution res);  // main output resolution
 void setInputPPQN(PPQNResolution res);   // expected external sync resolution
 
-// Available: PPQN_1, 2, 4, 8, 12, 24, 48, 96, 384, 480, 960
-// Note: inputPPQN must be ≤ outputPPQN
+PPQNResolution getOutputPPQN();
+
+// Available: PPQN_1, 2, 4, 8, 12, 16, 24, 48, 96, 384, 480, 960
 ```
+
+The input and all the `setOnSync()` resolutions have to divide the output one evenly. A change that breaks this is ignored, the last value stays. Both can be changed while playing: tempo and position are kept.
 
 ### Timing Utilities
 
@@ -433,6 +655,46 @@ void loop() {
 Software timer mode provides less accurate timing than hardware interrupts. Call `uClock.run()` frequently for best accuracy.
 :::
 
+A slow `loop()` makes the ticks late, but not the tempo: the ticks that are due are played on the next `run()`, up to 64 of them. Change this limit with the `UCLOCK_SOFTWARE_MAX_CATCH_UP` build flag.
+
+### Playing ahead of time
+
+If your output can be scheduled, like MIDI messages with a timestamp, you can remove the jitter of your `loop()`. Ask for the ticks a bit earlier, and use `getTickDueMicros()` to know when each one should be heard:
+
+```cpp
+void onSync24Callback(uint32_t tick) {
+    // sendAt() is your own function
+    sendAt(uClock.getTickDueMicros(), 0xF8);
+}
+
+void loop() {
+    // play now everything due on the next 5 ms
+    uClock.run(micros() + 5000);
+}
+```
+
+Use a lookahead longer than the slowest turn of your `loop()`. With hardware timers `getTickDueMicros()` is the same as `micros()`.
+
+---
+
+## Memory Usage
+
+You only pay for the features you use, there is nothing to configure. Optional features are linked into your sketch only if you call the function that sets them up.
+
+Measured in bytes on an Arduino Nano, with the default options of Arduino IDE:
+
+| Feature | Used when you call | Flash | RAM | Heap |
+|---------|--------------------|-------|-----|------|
+| Internal and external clock | always | 5100 | 99 | - |
+| Step sequencer | `setOnStep()` | +1666 | +12 | 29 per track |
+| Shuffle | `setShuffle()` | +614 | +4 | - |
+| Sync outputs | `setOnSync()` | +1560 | +12 | 14 per output |
+| Strict external mode | `setStrictExternalMode()` | +3314 | +16 | - |
+| Align to a beat | `syncInternalClockToBeat()` | +1080 | +13 | - |
+| Smooth external tempo reading | `setExtIntervalBuffer()` | +1486 | +12 | 4 per interval + 2 |
+
+Step sequencer, sync outputs and the interval buffer share around 600 bytes of flash, so using them together takes less than the sum. On small boards, call these functions only if you need them: an unused `setStrictExternalMode(false)` still links the feature.
+
 ---
 
 ## Concurrency Safety
@@ -441,7 +703,22 @@ uClock operates at interrupt or thread level, meaning callbacks run detached fro
 
 ### The ATOMIC Macro
 
-Use `ATOMIC()` when modifying shared variables from `loop()`:
+uClock doesn't export any macro for this, so copy this one to the top of your sketch. It works on all supported boards:
+
+```cpp
+#if defined(ARDUINO_ARCH_ESP32)
+  // callbacks run on a task, at the same time as loop() on boards with two cores
+  portMUX_TYPE sketch_lock = portMUX_INITIALIZER_UNLOCKED;
+  #define ATOMIC(...) { portENTER_CRITICAL(&sketch_lock); __VA_ARGS__; portEXIT_CRITICAL(&sketch_lock); }
+  #define ATOMIC_CALLBACK(...) ATOMIC(__VA_ARGS__)
+#else
+  // callbacks run on an interrupt: loop() can't stop them, but they can stop loop()
+  #define ATOMIC(...) { noInterrupts(); __VA_ARGS__; interrupts(); }
+  #define ATOMIC_CALLBACK(...) { __VA_ARGS__; }
+#endif
+```
+
+Use `ATOMIC()` on `loop()`, and `ATOMIC_CALLBACK()` inside the uClock callbacks. The second one makes a difference only on ESP32, where both sides need the lock.
 
 ```cpp
 void onStepCallback(uint32_t step) {
@@ -452,8 +729,9 @@ void onStepCallback(uint32_t step) {
 
 void loop() {
     if (buttonPressed()) {
+        uint8_t mute = readButton();
         ATOMIC(
-            sequencer.mute = readButton();
+            sequencer.mute = mute;
         )
     }
 }
@@ -463,10 +741,11 @@ void loop() {
 
 **MUST use ATOMIC:**
 - Modifying variables in `loop()` that are read inside uClock callbacks
-- Updating multiple related variables that must change atomically
+- Updating multiple related variables that must change together
+- Reading or writing `volatile` variables shared with the callbacks
 
 **DON'T need ATOMIC:**
-- Inside any uClock callback
+- Inside any uClock callback, except on ESP32: use `ATOMIC_CALLBACK()` there for variables that are modified on both sides or have to change together
 - When using uClock's built-in methods (`setTempo()`, `start()`, `stop()`, `setShuffle()`, etc.) — these are already thread-safe
 
 ### Common Pitfall
@@ -482,6 +761,9 @@ void loop() {
 
 // ✅ CORRECT — atomic access
 volatile uint8_t stepCount = 0;
+void onStepCallback(uint32_t step) {
+    ATOMIC_CALLBACK(stepCount = stepCount + 1;)
+}
 void loop() {
     uint8_t currentCount;
     ATOMIC(currentCount = stepCount;)
@@ -496,9 +778,34 @@ Keep atomic sections as short as possible to minimize interrupt latency.
 
 ---
 
-## Migration Guide (v1.x → v2.3)
+## Debug Trace
 
-### Breaking Changes
+To find timing problems on your project, uClock can record its internal events: pulses, tempo changes, phase corrections, steps played, clock lost and back. It is off by default and takes no memory. Turn it on with build flags:
+
+```ini
+build_flags =
+    -DUCLOCK_ENABLE_TRACE
+    -DUCLOCK_TRACE_BUFFER_SIZE=128
+```
+
+Each event takes around 36 bytes, so set a size that fits on your board. Read them with `popTraceEvent()`, there is an example on the [README](https://github.com/midilab/uClock#debug-trace).
+
+---
+
+## Migration Guide
+
+### From v2.3 to v2.4
+
+Nothing was removed from the API, your v2.3 sketches should compile without changes. What you may notice:
+
+- **External sync is not ahead of the clock anymore.** If you added an offset to compensate for it, on your sketch or on your DAW, remove it.
+- **The default external sync waits for the first pulses.** Until it knows the tempo, 4 pulses, it doesn't play ahead of the external clock. After that it keeps playing alone if the clock is lost, as before.
+- **Memory:** the basic clock is smaller, but the step sequencer, shuffle and sync outputs take a bit more than on v2.3.0.
+- **Resolutions that can't be played right are ignored.** Before, a 384 PPQN sync from a 960 PPQN output was accepted and played at 480.
+- `getShuffleLength()` returns `int16_t`, it was `int8_t`. It is 0 after turning shuffle off.
+- `STOPED` is now `STOPPED`, the old name still works.
+
+### From v1.x
 
 | Old API (v1.x) | New API (v2.3+) |
 |----------------|-----------------|
@@ -510,9 +817,7 @@ Keep atomic sections as short as possible to minimize interrupt latency.
 | `setOnSync48()` | `setOnSync(uClock.PPQN_48, callback)` |
 | `setOnSyncXX()` | `setOnSync(uClock.PPQN_XX, callback)` |
 
-### Resolution Changes
-
-v2.0 introduces flexible PPQN configuration:
+The output resolution is flexible since v2.0, so set the one you want:
 
 ```cpp
 // Old (implicit 96 PPQN)
@@ -523,7 +828,7 @@ uClock.setOutputPPQN(uClock.PPQN_96);
 uClock.setOnOutputPPQN(callback);
 ```
 
-If you used `setClock16PPQNOutput()`, replace with `setOnStep()` — no other changes needed.
+If you used `setClock16PPQNOutput()`, replace with `setOnStep()` — no other changes needed. If you relied on tick values from `setClock96PPQNOutput()`, check that they match the resolution you picked.
 
 ---
 
@@ -533,11 +838,15 @@ Complete examples in the [examples directory](https://github.com/midilab/uClock/
 
 | Example | Description |
 |---------|-------------|
-| **BasicClock** | Simple internal clock setup |
-| **ExternalSync** | Slave to external clock |
-| **MidiClockSync** | Full MIDI sync box implementation |
-| **AcidStepSequencer** | TB-303 style sequencer engine |
-| **MultiTrackSequencer** | Independent track sequencing with shuffle |
+| **MidiClock** | MIDI clock box, for AVR boards |
+| **GenericMasterOrExternalSync** | Internal clock or external sync from a digital pin, for any board |
+| **AcidStepSequencer** | TB-303 style step sequencer engine, with user interface |
+| **AVRUartSlaveMidiClockMonitor** | Follows a MIDI clock and shows the tempo on an OLED display |
+| **LeonardoUsbSlaveMidiClockMonitor** | The same, with USB MIDI on Leonardo and Pro Micro |
+| **TeensyUsbMasterMidiClock**, **TeensyUsbSlaveMidiClock**, **TeensyUsbSlaveMidiClockMonitor** | USB MIDI on Teensy |
+| **ESP32UartMasterMidiClock**, **STM32UartMasterMidiClock** | Serial MIDI clock |
+| **RP2040UsbUartMasterClock** | USB and serial MIDI clock on Raspberry Pico |
+| **XiaoUsbMasterMidiClock** | USB MIDI clock on Seeed Studio XIAO M0 |
 
 ## License
 

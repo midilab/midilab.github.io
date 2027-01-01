@@ -9,16 +9,14 @@ import Layout from "@theme/Layout";
 import MDXContent from "@theme/MDXContent";
 import TOC from "@theme/TOC";
 import { Hero } from "../../components/Hero";
-import { Features } from "../../components/Features";
 
 import styles from "./styles.module.css";
+import Tones from "../../components/Tones";
 
 function renderCustomBlock(block, index) {
   switch (block._template) {
     case "hero":
       return <Hero data={block} index={index} key={index} />;
-    case "features":
-      return <Features data={block} index={index} key={index} />;
     default:
       return null;
   }
@@ -59,10 +57,15 @@ function extractHeroComponentsFromMDX(mdxContent) {
   return heroComponents;
 }
 
+// the page of a product starts in its colour, and fades to dark
+function Page({ tone, children }) {
+  return tone ? <Tones first={tone}>{children}</Tones> : children;
+}
+
 export default function MDXPage(props) {
   const { content: MDXPageContent } = props;
   const {
-    metadata: { title, description, frontMatter },
+    metadata: { title, description, frontMatter, unlisted },
   } = MDXPageContent;
   const { wrapperClassName, hide_table_of_contents: hideTableOfContents } =
     frontMatter;
@@ -84,10 +87,13 @@ export default function MDXPage(props) {
         ThemeClassNames.page.mdxPage,
       )}
     >
-      <PageMetadata title={title} description={description} />
+      <PageMetadata title={title} description={description} image={frontMatter.image}>
+        {unlisted && <meta name="robots" content="noindex" />}
+      </PageMetadata>
       <Layout>
+        <Page tone={allBlocks.find((block) => block.tone)?.tone}>
         {allBlocks.map((block, i) => renderCustomBlock(block, i))}
-        <main className="container container--fluid margin-vert--lg">
+        <main data-tone="dark" className={styles.main}>
           <div className={clsx("row", styles.mdxPageWrapper)}>
             <div className={clsx("col", !hideTableOfContents && "col--8")}>
               <article>
@@ -107,6 +113,7 @@ export default function MDXPage(props) {
             )}
           </div>
         </main>
+        </Page>
       </Layout>
     </HtmlClassNameProvider>
   );

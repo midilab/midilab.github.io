@@ -1,23 +1,28 @@
 import React from 'react';
 import Layout from '@theme/Layout';
+import Tones from '../components/Tones';
 import HeroSection from '../components/HeroSection';
-import PhilosophySection from '../components/PhilosophySection';
 import FeaturedProjects from '../components/FeaturedProjects';
-import SupportMidilabSection from '../components/SupportMidilabSection';
+import PhilosophySection from '../components/PhilosophySection';
+import FromTheLab from '../components/FromTheLab';
 import CommunitySection from '../components/CommunitySection';
+import SupportMidilabSection from '../components/SupportMidilabSection';
 
 export default function Home() {
   return (
     <Layout
-      title="DIY Electronic Music Instruments"
-      description="Open hardware, open firmware, and open source plugins for electronic musicians. Explore JC-303, Aciduino, and µClock — community-driven, MIT licensed, built by makers."
+      title="Open electronic musical instruments"
+      description="Electronic musical instruments you really own: sequencers, plugins, firmware and libraries, open from the hardware to the code. Home of JC-303 and Aciduino."
     >
       <main>
-        <HeroSection />
+        <Tones>
+          <HeroSection />
+          <FeaturedProjects />
+        </Tones>
         <PhilosophySection />
-        <FeaturedProjects />
-        <SupportMidilabSection />
+        <FromTheLab />
         <CommunitySection />
+        <SupportMidilabSection />
       </main>
     </Layout>
   );

@@ -1,0 +1,72 @@
+/* These colours fade together, so the text is readable on every tone. They are
+   registered as colours in custom.css, because only then can they fade. */
+.tones {
+  width: 100%;
+  background: var(--tone);
+  color: var(--fg);
+  /* not the short form: the production build would remove it */
+  transition-property: --tone, --fg, --soft-fg, --muted-fg, --border;
+  transition-duration: 0.7s;
+}
+
+.tones h1,
+.tones h2 {
+  color: inherit;
+}
+
+.dark {
+  --tone: var(--bg);
+  --button: #f4f5f7;
+  --button-fg: #0e1014;
+}
+
+/* silver is the colour of JC-303, lime the one of Aciduino */
+.silver,
+.lime {
+  --tone: #c8ccd2;
+  --fg: #0e1014;
+  --soft-fg: #24282f;
+  --muted-fg: #343942;
+  --border: rgb(14 16 20 / 0.25);
+  --button: #0e1014;
+  --button-fg: #fff;
+}
+
+.lime {
+  --tone: var(--primary);
+}
+
+/* lime links are not readable here */
+.silver :is(p, li, td) > a:not(:global(.button)),
+.lime :is(p, li, td) > a:not(:global(.button)) {
+  color: inherit;
+}
+
+.silver article :is(p, li, td) > a,
+.lime article :is(p, li, td) > a {
+  text-decoration: underline;
+}
+
+.silver :global(.button--primary),
+.lime :global(.button--primary) {
+  background: var(--button);
+  color: var(--button-fg);
+}
+
+.silver :global(.button--primary:hover),
+.lime :global(.button--primary:hover) {
+  background: #2c3037;
+}
+
+.silver :global(.button--outline),
+.lime :global(.button--outline) {
+  background: none;
+  color: var(--fg);
+  border-color: var(--fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tones {
+    transition-duration: 0s;
+  }
+}

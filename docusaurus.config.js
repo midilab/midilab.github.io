@@ -1,10 +1,28 @@
 // @ts-check
+import { readdirSync, readFileSync } from "node:fs";
 import { themes as prismThemes } from "prism-react-renderer";
+
+// the newest posts for the home page, from the front matter of news/*.mdx
+const latestPosts = readdirSync("./news")
+  .filter((file) => file.endsWith(".mdx"))
+  .map((file) => {
+    const text = readFileSync(`./news/${file}`, "utf8");
+    const get = (key) => text.match(new RegExp(`^${key}: "?(.+?)"?$`, "m"))?.[1];
+    return {
+      to: `/blog/${get("slug")}`,
+      title: get("title"),
+      description: get("description"),
+      image: get("cover") ?? get("image"),
+      date: get("date"),
+    };
+  })
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 3);
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: "midilab",
-  tagline: "DIY Electronic Music Instruments",
+  tagline: "Open music instruments",
   favicon: "img/favicon.svg",
 
   headTags: [
@@ -56,23 +74,28 @@ const config = {
     },
     {
       tagName: "link",
-      attributes: {
-        rel: "icon",
-        type: "image/x-icon",
-        href: "/img/favicon.ico",
-      },
+      attributes: { rel: "icon", sizes: "48x48", href: "/favicon.ico" },
     },
     {
       tagName: "link",
-      attributes: {
-        rel: "preload",
-        as: "image",
-        type: "image/avif",
-        imagesrcset:
-          "/img/header-480.avif 480w, /img/header-800.avif 800w, /img/header-1200.avif 1200w, /img/header-1600.avif 1600w",
-        imagesizes: "100vw",
-        fetchpriority: "high",
-      },
+      attributes: { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+    },
+    {
+      // who we are, for the search engines
+      tagName: "script",
+      attributes: { type: "application/ld+json" },
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "midilab",
+        url: "https://midilab.co/",
+        logo: "https://midilab.co/apple-touch-icon.png",
+        email: "contact@midilab.co",
+        sameAs: [
+          "https://github.com/midilab",
+          "https://www.youtube.com/@midilab-diy",
+        ],
+      }),
     },
   ],
 
@@ -80,6 +103,8 @@ const config = {
   baseUrl: "/",
 
   onBrokenLinks: "warn",
+
+  customFields: { latestPosts },
 
   i18n: {
     defaultLocale: "en",
@@ -94,10 +119,19 @@ const config = {
         docs: {
           sidebarPath: './sidebars.js',
         },
-        blog: false,
+        // the posts are in news/, the address is /blog
+        blog: {
+          path: "./news",
+          routeBasePath: "blog",
+          blogTitle: "What's new",
+          blogDescription: "What we are working on at midilab: Aciduino, µLink, uONE and more.",
+          blogSidebarCount: 0,
+          feedOptions: { type: "rss", title: "midilab" },
+        },
         theme: {
           customCss: "./src/css/custom.css",
         },
+        sitemap: { ignorePatterns: ["/docs/tags/**", "/blog/tags/**"] },
       }),
     ],
   ],
@@ -105,7 +139,7 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
-      image: "img/midilab_logo.svg",
+      image: "img/social/midilab.png",
       colorMode: {
         defaultMode: "dark",
         disableSwitch: true,
@@ -118,6 +152,12 @@ const config = {
           src: "img/midilab_logo.svg",
         },
         items: [
+          {
+            to: "/blog",
+            label: "Blog",
+            position: "left",
+            center: true,
+          },
           {
             type: "dropdown",
             label: "DSP",
@@ -133,14 +173,11 @@ const config = {
             label: "Sequencer",
             position: "left",
             center: true,
-            items: [
-              { label: "Aciduino", to: "/aciduino" },
-              { label: "Pattern Remix", to: "/midibox-seqv4-pattern-remix" },
-            ],
+            items: [{ label: "Aciduino", to: "/aciduino" }],
           },
           {
             type: "dropdown",
-            label: "Libraries",
+            label: "Build",
             position: "left",
             center: true,
             items: [
@@ -189,7 +226,7 @@ const config = {
                 <svg class="navbar__action-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"></path>
                 </svg>
-Support
+Donate
               </a>
             `,
           },
@@ -216,11 +253,10 @@ Support
             title: "Sequencer",
             items: [
               { label: "Aciduino", to: "/aciduino" },
-              { label: "Pattern Remix", to: "/midibox-seqv4-pattern-remix" },
             ],
           },
           {
-            title: "Libraries",
+            title: "Build",
             items: [
               { label: "µClock", to: "/uClock" },
               { label: "µCtrl", to: "/uCtrl" },
@@ -237,7 +273,7 @@ Support
                 html: '<a href="https://discord.gg/EzbaPqwCJG" target="_blank" rel="noreferrer" class="footer__link-item footer__link-item--icon"><svg class="footer__link-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg>Discord</a>',
               },
               {
-                html: '<a href="/#support" class="footer__link-item footer__link-item--icon"><svg class="footer__link-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>Support</a>',
+                html: '<a href="/#support" class="footer__link-item footer__link-item--icon"><svg class="footer__link-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>Donate</a>',
               },
             ],
           },

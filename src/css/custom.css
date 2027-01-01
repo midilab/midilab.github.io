@@ -1,3 +1,10 @@
+/* colours that fade between the sections, see components/Tones */
+@property --tone { syntax: "<color>"; inherits: true; initial-value: #0b0e14; }
+@property --fg { syntax: "<color>"; inherits: true; initial-value: #f4f5f7; }
+@property --soft-fg { syntax: "<color>"; inherits: true; initial-value: #c3c7ce; }
+@property --muted-fg { syntax: "<color>"; inherits: true; initial-value: #9ba0a8; }
+@property --border { syntax: "<color>"; inherits: true; initial-value: #2c3037; }
+
 :root {
   --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
   --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
@@ -13,11 +20,13 @@
   --secondary-fg: oklch(0.96 0.005 260);
   --muted: oklch(0.24 0.01 260);
   --muted-fg: oklch(0.68 0.01 260);
+  --soft-fg: oklch(0.8 0.008 260);
   --accent: oklch(0.26 0.015 260);
   --accent-fg: oklch(0.96 0.005 260);
   --border: oklch(0.3 0.012 260);
   --radius: 0.5rem;
   --ifm-navbar-height: 4rem;
+  --ifm-navbar-sidebar-width: min(83vw, 22rem);
 
   /* Backward compatibility - old component variable aliases */
   --colors-canvas-night: var(--bg);
@@ -147,6 +156,9 @@ html {
   border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
   box-shadow: none;
   height: 4rem;
+  /* the margin is in .navbar__inner, the same as the sections below */
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .navbar--fixed-top {
@@ -156,7 +168,7 @@ html {
 .navbar__inner {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  max-width: 1152px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 1rem;
 }
@@ -303,6 +315,8 @@ html {
 
 .navbar__toggle {
   color: var(--fg);
+  padding: 0.5rem;
+  margin: 0 0.25rem 0 -0.5rem;
 }
 
 /* Action buttons (right side) */
@@ -486,22 +500,50 @@ html {
   flex-shrink: 0;
 }
 
-/* Mobile: stack footer columns vertically */
-@media (max-width: 576px) {
+@media (max-width: 996px) {
   .footer .container {
-    grid-template-columns: 1fr;
-    gap: 2rem;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .footer .container > .margin-bottom--sm,
+  .footer__links.row {
+    grid-column: 1 / -1;
+  }
+
+  /* the theme makes them blocks here, and the icon touches the text */
+  .footer__link-item.footer__link-item--icon {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 640px) {
+  .footer {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .footer .container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem 1.5rem;
   }
 
   .footer__links.row {
-    grid-column: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
+    row-gap: 1.5rem;
   }
 
-  .footer__col {
+  .footer__title {
+    margin-bottom: 0.5rem;
+  }
+
+  .footer__item {
     margin-bottom: 0;
+  }
+
+  /* easy to touch */
+  .footer__link-item {
+    padding: 0.375rem 0;
   }
 }
 
@@ -596,6 +638,58 @@ html {
 .menu__list-item-collapsible .menu__link {
   font-weight: 500;
   color: var(--fg);
+}
+
+/* the menu that opens on phones and tablets: every line the same, and easy to touch */
+.navbar-sidebar__brand {
+  padding: 0 1rem;
+}
+
+.navbar-sidebar__close {
+  padding: 0.75rem;
+  margin-right: -0.75rem;
+}
+
+.navbar-sidebar__item.menu {
+  padding: 0.75rem 0.5rem 2rem;
+}
+
+.navbar-sidebar .menu__link,
+.navbar-sidebar .menu__list-item-collapsible .menu__link {
+  padding: 0.625rem 0.75rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--fg);
+  border-radius: 0.5rem;
+}
+
+.navbar-sidebar .menu__list .menu__list .menu__link {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--muted-fg);
+}
+
+.navbar-sidebar .menu__list .menu__list .menu__link--active {
+  color: var(--primary);
+}
+
+.navbar-sidebar .menu__list-item-collapsible {
+  border-radius: 0.5rem;
+}
+
+.navbar-sidebar .navbar__action-btn {
+  height: 2.75rem;
+  margin: 0.25rem 0.75rem 0;
+  padding: 0;
+  gap: 0.5rem;
+  font-size: 1.0625rem;
+  color: var(--fg);
+}
+
+.navbar-sidebar .navbar__action-btn--primary {
+  margin-top: 0.75rem;
+  padding: 0 1.25rem;
+  color: var(--primary-fg);
 }
 
 .table-of-contents {
@@ -797,7 +891,14 @@ article code {
   background: var(--secondary);
   padding: 2px 6px;
   border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   color: var(--primary);
+}
+
+article .theme-admonition {
+  background: var(--card-bg);
+  color: var(--fg);
 }
 
 article blockquote {
@@ -815,15 +916,38 @@ article blockquote p {
 }
 
 article table {
+  display: table;
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 1.5rem;
 }
 
+/* a table wider than the screen moves inside its own box, and the page stays still */
+.table-scroll {
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+}
+
+.table-scroll table {
+  margin-bottom: 0;
+}
+
+/* lines only between the rows, and no empty header */
+article tr,
+article tr:nth-child(2n) {
+  background: none;
+  border: 0;
+}
+
+article thead tr:not(:has(th:not(:empty))) {
+  display: none;
+}
+
 article th,
 article td {
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 1rem 0.75rem 0;
   text-align: left;
+  border: 0;
   border-bottom: 1px solid var(--border);
   font-family: var(--font-ui);
   font-size: 0.875rem;
@@ -837,6 +961,47 @@ article th {
 
 article td {
   color: var(--muted-fg);
+}
+
+@media (max-width: 639px) {
+  article h1 {
+    font-size: 2.25rem;
+  }
+
+  article h2 {
+    font-size: 1.625rem;
+  }
+
+  article th,
+  article td {
+    padding: 0.625rem 0.625rem 0.625rem 0;
+    font-size: 0.8125rem;
+  }
+
+  article pre code {
+    font-size: 0.8125rem;
+  }
+
+  /* commands go to the next line, code keeps its lines and moves sideways */
+  article :is(.language-bash, .language-sh, .language-shell, .language-console) pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  article :is(th, td) code {
+    font-size: 0.95em;
+  }
+
+  /* a long label takes two lines, it never pushes the page */
+  .button--lg {
+    height: auto;
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: 0.5rem 1rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
 }
 
 article hr {
@@ -1053,4 +1218,23 @@ pre[class*="codeBlockContent"] code {
   .container-max {
     padding: 0 1.5rem;
   }
+}
+
+/* screens of the Aciduino display, two on a line */
+.screens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1rem;
+  max-width: 720px;
+  margin: 1.5rem 0;
+}
+
+.screens img {
+  display: block;
+  width: 100%;
+  max-width: 352px;
+  height: auto;
+  margin: 0;
+  border-radius: 0.5rem;
+  image-rendering: pixelated;
 }

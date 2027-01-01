@@ -1,0 +1,948 @@
+diff --git a/docs/index.mdx b/docs/index.mdx
+index fa8e1a3..27ff6d4 100644
+--- a/docs/index.mdx
++++ b/docs/index.mdx
+@@ -51,6 +51,11 @@ Open hardware designs, modular firmware libraries, and free DSP plugins — all
+       content: 'KiCad schematic library and tested PCB modules for custom MIDI controllers. Reuse schematics or build ready-to-use boards.',
+       to: '/docs/libraries/umodular/',
+     },
++    {
++      title: 'µLink',
++      content: 'Protocol and library to build an instrument out of separate modules: parameters, events and clock sync over one cable.',
++      to: '/docs/libraries/ulink/',
++    },
+   ]}
+ />
+ 
+diff --git a/docs/libraries/uctrl/index.mdx b/docs/libraries/uctrl/index.mdx
+index a4472a0..09ce42a 100644
+--- a/docs/libraries/uctrl/index.mdx
++++ b/docs/libraries/uctrl/index.mdx
+@@ -54,6 +54,7 @@ With uCtrl, you can achieve realtime-like functionality within the Arduino/Platf
+ | [STORAGE](#storage) | — | EEPROM / SD card |
+ | [RAM](#ram) | — | External SRAM (23LC1024) |
+ | [PAGE](#page) | — | UI page/component framework |
++| [LINK](#link) | — | Remote uMODULAR modules over I²C (uLink) |
+ 
+ ---
+ 
+@@ -577,3 +578,65 @@ void loop() {
+ ```
+ 
+ The PAGE module is designed to work alongside AIN, DIN, and OLED to create complete interactive interfaces. Components handle their own state, rendering, and input routing automatically within uCtrl's event system.
++
++
++---
++
++## LINK
++
++Use pads, LEDs, CV and gates that live on other boards, over one cable, with [µLink](/docs/libraries/ulink/). To your app, a module is a list of parameters that you set and get.
++
++It is on the [`develop` branch](https://github.com/midilab/uCtrl/tree/develop), and it has not run on real hardware yet. LINK is off by default: uncomment `USE_LINK_MODULE` in `uCtrl.h`, or set it as a build flag on PlatformIO.
++
++```c
++#define USE_LINK_MODULE
++```
++
++**Arduino Sketch**
++
++```cpp
++#include <Arduino.h>
++#include <Wire.h>
++#include "src/uCtrl/uCtrl.h"
++
++#define I2C_A_SYNC 15
++#define I2C_B_IRQ  16
++
++// link ids: the order of the plug() calls
++enum { GATES, STRIP };
++
++// a module changed one of its parameters. runs from uCtrl.run()
++void onParam(uint8_t link, uint8_t param, uint16_t value)
++{
++  if (link == STRIP && param < STRIP_BUTTON + STRIP_COUNT) {
++    uint8_t button = param - STRIP_BUTTON;
++    uCtrl.link->setParam(STRIP, STRIP_LED + button, value ? 255 : 0);
++    uCtrl.link->setParam(GATES, GATE16_GATE + (button & 15), value);
++  }
++}
++
++void setup()
++{
++  // pins, clock and timeout are yours
++  Wire.begin(17, 18, 400000);
++  Wire.setTimeOut(20);
++  Wire1.begin(8, 9, 400000);
++  Wire1.setTimeOut(20);
++
++  uCtrl.initLink();
++  uCtrl.link->addBus(&Wire, I2C_A_SYNC, LINK_SYNC);
++  uCtrl.link->addBus(&Wire1, I2C_B_IRQ, LINK_IRQ);
++  uCtrl.link->plug(LINK_GATE16);
++  uCtrl.link->plug(LINK_TRACK_STRIP);
++  uCtrl.link->setCallback(onParam);
++
++  uCtrl.init();
++}
++
++void loop()
++{
++  uCtrl.run();
++}
++```
++
++See *Link* in the [µCtrl README](https://github.com/midilab/uCtrl/blob/develop/README.md#link) for exact timing with the clock, and to write the firmware of a module.
+diff --git a/docs/libraries/ulink/index.mdx b/docs/libraries/ulink/index.mdx
+new file mode 100644
+index 0000000..b1e302e
+--- /dev/null
++++ b/docs/libraries/ulink/index.mdx
+@@ -0,0 +1,230 @@
++---
++title: uLink
++description: Protocol and library to build an instrument out of separate modules over I²C — parameters, events, clock sync and firmware updates for uMODULAR v2
++tags:
++  - uLink
++  - uMODULAR
++  - I2C
++  - Protocol
++  - Library
++  - Arduino
++  - DIY
++pagination_next: null
++pagination_prev: null
++---
++
++# uLink
++
++Build an instrument out of separate boards. A **brain** runs your app, and each **module** — pads, LEDs, CV, gates — has a small microcontroller of its own. uLink is the protocol and the library that makes them one device, over a 5-pin cable.
++
++```cpp
++// which module, which parameter, value
++uLink.setParam(CV, CV16_OUT + 3, pitch);
++uint16_t held = uLink.getParam(STRIP, STRIP_BUTTON + 5);
++```
++
++![A brain with two buses: CV and gate modules on I2C-A, pads on I2C-B](/img/ulink/ulink-bus.svg)
++
++:::caution Early version
++uLink is a **v0.2 draft**. It is tested on a simulated bus, and it has not run on real hardware yet. The protocol can still change.
++:::
++
++- **Repository:** [github.com/midilab/uLink](https://github.com/midilab/uLink/tree/develop), on the `develop` branch
++- **Protocol:** [PROTOCOL.md](https://github.com/midilab/uLink/blob/develop/PROTOCOL.md)
++- **Modules:** [MODULES.md](https://github.com/midilab/uLink/blob/develop/MODULES.md)
++
++---
++
++## Features
++
++- **Parameters** — a module is a list of up to 128 values of 16 bits, with names
++- **Never waits** — `setParam()` and `getParam()` return at once, so they are fine inside a clock callback
++- **Events** — a module tells what changed, and when. An idle bus costs nothing
++- **On the clock** — CVs and gates of all the modules change together, on the same pulse
++- **No addresses to configure** — the brain finds the modules and gives each one its address
++- **Nothing gets lost** — a module that restarts gets its values and the clock position back
++- **Firmware updates** — the brain can update a module over the same cable
++- **Portable** — the core is C99, with no allocation and no dependencies
++
++## The cable
++
++| Pin | Signal | |
++|-----|--------|--|
++| 1 | GND | |
++| 2 | +3V3 | power for the modules |
++| 3 | SYNC or IRQ | SYNC: a clock pulse to the modules. IRQ: a module asks to be read |
++| 4 | SDA | |
++| 5 | SCL | |
++
++The connector is a JST-PH 2.0 mm, and modules are chained one after the other. The brain decides what pin 3 is on each port:
++
++| Port | Pin 3 | For |
++|------|-------|-----|
++| **I2C-A** | SYNC | modules that follow the clock: CV and gates |
++| **I2C-B** | IRQ | everything that a player touches: pads, pots, encoders |
++
++---
++
++## Installation
++
++Inside the `src/` folder of your sketch:
++
++```console
++git submodule add -b develop \
++  https://github.com/midilab/uLink.git src/uLink
++```
++
++[µCtrl](/docs/libraries/uctrl/#link) already has it: you only turn on its LINK module.
++
++## Brain on Arduino
++
++For ESP32, RP2040, Teensy and STM32duino. On the ESP32 every bus has its own task. On the others `run()` does the transfers, so call it often.
++
++```cpp
++#include <Arduino.h>
++#include <Wire.h>
++#include "src/uLink/hal/arduino/ULinkArduino.hpp"
++#include "src/uLink/modules/track_strip.h"
++#include "src/uLink/modules/gate16.h"
++
++ulink::Link uLink;
++enum { GATES, STRIP };                    // link ids: the order of the plug() calls
++
++// a module changed one of its parameters. runs from uLink.run()
++void onParam(uint8_t id, uint8_t param, uint16_t value)
++{
++  if (id == STRIP && param < STRIP_BUTTON + STRIP_COUNT) {
++    uint8_t button = param - STRIP_BUTTON;
++    uLink.setParam(STRIP, STRIP_LED + button, value ? 255 : 0);
++    uLink.setParam(GATES, GATE16_GATE + (button & 15), value);
++  }
++}
++
++void setup()
++{
++  Wire.begin();                           // pins, clock and a finite timeout are yours
++  Wire.setClock(400000);
++  Wire1.begin();
++  Wire1.setClock(400000);
++
++  uLink.addBus(&Wire, 15, LINK_SYNC);     // pin 3 is SYNC: an output
++  uLink.addBus(&Wire1, 16, LINK_IRQ);     // pin 3 is IRQ. Without a pin the bus is polled
++  uLink.plug(LINK_GATE16);                // on whichever bus it is
++  uLink.plug(LINK_TRACK_STRIP);
++  uLink.setCallback(onParam);
++  uLink.init();                           // finds the modules
++}
++
++void loop()
++{
++  uLink.run();
++}
++```
++
++- Two modules of one type: call `plug()` twice.
++- A missing module keeps its id and gets its values when it appears. `scan()` finds one that was plugged in later.
++
++## Module on Arduino
++
++The same class and the same calls. Its only link is the brain.
++
++```cpp
++#include <Arduino.h>
++#include <Wire.h>
++#include "src/uLink/hal/arduino/ULinkArduino.hpp"
++#include "src/uLink/modules/track_strip.h"
++
++ulink::Link uLink;
++const uint8_t BUTTON_PINS[4] = { 2, 3, 4, 6 };
++const uint8_t LED_PINS[4]    = { 7, 8, 9, 10 };
++
++// the brain set a parameter
++void onParam(uint8_t, uint8_t param, uint16_t value)
++{
++  if (param >= STRIP_LED && param < STRIP_LED + 4)
++    digitalWrite(LED_PINS[param - STRIP_LED], value ? HIGH : LOW);
++}
++
++void setup()
++{
++  for (uint8_t i = 0; i < 4; i++) {
++    pinMode(BUTTON_PINS[i], INPUT_PULLUP);
++    pinMode(LED_PINS[i], OUTPUT);
++  }
++  uLink.beModule(&Wire, 5, LINK_TRACK_STRIP);   // 5: the pin on bus pin 3
++  uLink.setCallback(onParam);
++  uLink.init();                                 // answers from here on. No Wire.begin()
++}
++
++void loop()
++{
++  uLink.run();
++  for (uint8_t i = 0; i < 4; i++)               // only a change is sent
++    uLink.setParam(LINK_BRAIN, STRIP_BUTTON + i, digitalRead(BUTTON_PINS[i]) == LOW);
++}
++```
++
++The README has examples for [Linux](https://github.com/midilab/uLink/blob/develop/README.md#brain-on-linux-raspberry-pi) and for [any other microcontroller](https://github.com/midilab/uLink/blob/develop/README.md#module-on-any-mcu).
++
++## On the clock
++
++With [µClock](/docs/libraries/uclock/), set at each tick what plays on the next one. The pulse on pin 3 fires all the modules at the same moment, however busy the bus is:
++
++```cpp
++// uClock callback, once per tick
++void onTick(uint32_t tick)
++{
++  digitalWrite(SYNC_PIN, HIGH);                      // first of all: this is the moment of the tick
++  uLink.tick(tick);
++  uLink.setParam(CV, CV16_OUT, nextPitch(tick + 1));  // what plays at the next tick
++  uLink.setParam(GATES, GATE16_ALL, nextGates(tick + 1));
++  digitalWrite(SYNC_PIN, LOW);                       // high for at least 2 us
++}
++```
++
++Call `uLink.clock(true, 96, 0)` before you start the clock, and `uLink.clock(false)` when it stops.
++
++---
++
++## Modules
++
++| Module | What it has | Port |
++|--------|-------------|------|
++| `track_strip` | 24 buttons and 24 LEDs | I2C-B |
++| `gate16` | 16 gate outputs | I2C-A |
++| `cv16` | 16 CV outputs | I2C-A |
++| `cv8gate8` | 8 CV and 8 gate outputs | I2C-A |
++
++These are drafts until the firmware of each module is ready.
++
++### Your own module
++
++One header describes the module for the brain and for its own firmware. You don't change uLink:
++
++```c
++#ifndef MY_LFO_H
++#define MY_LFO_H
++#include "../src/ulink.h"
++
++enum {
++	LFO_RATE = 0,   /* 0..3: 0.01 Hz steps */
++	LFO_OUT = 8,    /* 8..11: signed, waits for SYNC */
++	LFO_KNOB = 16   /* 16..19: position 0..1023 */
++};
++static const ulink_desc_t my_lfo_params[] = {
++	/* first id, count, type, flags, min, max, name (up to 8 letters) */
++	{ LFO_RATE, 4, ULINK_T_U16, ULINK_P_R | ULINK_P_W, 0, 5000, "rate" },
++	{ LFO_OUT, 4, ULINK_T_S16, ULINK_P_R | ULINK_P_W | ULINK_P_SYNC, 0x8000, 0x7FFF, "out" },
++	{ LFO_KNOB, 4, ULINK_T_U16, ULINK_P_R | ULINK_P_NOTIFY | ULINK_P_NOTIFY_ON, 0, 1023, "knob" }
++};
++/* vendor, module_type, parameters, number of groups, then the gate mask or three zeros */
++static const ulink_contract_t LINK_MY_LFO = { 0x8000, 0x0001, my_lfo_params, 3, 0, 0, 0 };
++#endif
++```
++
++Vendor ids from `0x8000` to `0xFFFE` are free for your own projects.
++
++## Support
++
++- [GitHub Issues](https://github.com/midilab/uLink/issues)
++- [Discord](https://discord.gg/EzbaPqwCJG)
+diff --git a/docs/libraries/umodular/index.mdx b/docs/libraries/umodular/index.mdx
+index 0b970ce..21da7d6 100644
+--- a/docs/libraries/umodular/index.mdx
++++ b/docs/libraries/umodular/index.mdx
+@@ -220,18 +220,19 @@ Base shield compatible with Arduino Mega, Micro, and Mini 5V boards. Provides po
+ 
+ ## Firmware Libraries
+ 
+-µMODULAR hardware pairs with two firmware libraries built for Arduino (PlatformIO):
++µMODULAR hardware pairs with these firmware libraries built for Arduino (PlatformIO):
+ 
+ - [**µClock**](/docs/libraries/uclock/) — BPM-accurate clock generator using hardware interrupts
+ - [**µCtrl**](/docs/libraries/uctrl/) — Driver layer and UI framework for all µMODULAR modules
++- [**µLink**](/docs/libraries/ulink/) — Protocol between a brain and its modules, for µMODULAR v2
+ 
+-Both support AVR (ATmega168/328/16u4/32u4/2560) and ARM (ESP32, SAMD21, Teensy) architectures.
++µClock and µCtrl support AVR (ATmega168/328/16u4/32u4/2560) and ARM (ESP32, SAMD21, Teensy) architectures.
+ 
+ ## Applications
+ 
+ Real-world projects built with µMODULAR:
+ 
+-- **Aciduino V2** — 16-track Roland-inspired step sequencer
++- **Aciduino V2** — Roland-inspired step sequencer with mono, poly and drum tracks
+ - **Atari 2600 MIDI Station** — Live sequencer and MIDI controller
+ - **Oberheim Matrix Controller** — Commercial controller with arpeggiator (by Alpes Machines)
+ - Various community projects: gesture sequencers, drum synths, looper pedals
+diff --git a/docusaurus.config.js b/docusaurus.config.js
+index 2aaf8bf..9ddf167 100644
+--- a/docusaurus.config.js
++++ b/docusaurus.config.js
+@@ -183,6 +183,7 @@ const config = {
+             items: [
+               { label: "µClock", to: "/uClock" },
+               { label: "µCtrl", to: "/uCtrl" },
++              { label: "µLink", to: "/uLink" },
+               { label: "µMODULAR", to: "/umodular" },
+             ],
+           },
+@@ -192,6 +193,12 @@ const config = {
+             position: "left",
+             center: true,
+           },
++          {
++            to: "/shop",
++            label: "Shop",
++            position: "left",
++            center: true,
++          },
+           {
+             to: "/about",
+             label: "About",
+@@ -260,6 +267,7 @@ Donate
+             items: [
+               { label: "µClock", to: "/uClock" },
+               { label: "µCtrl", to: "/uCtrl" },
++              { label: "µLink", to: "/uLink" },
+               { label: "µMODULAR", to: "/umodular" },
+             ],
+           },
+diff --git a/sidebars.js b/sidebars.js
+index 8f8018b..a2f9a0a 100644
+--- a/sidebars.js
++++ b/sidebars.js
+@@ -63,6 +63,11 @@ const sidebars = {
+           id: 'libraries/umodular/index',
+           label: 'µMODULAR',
+         },
++        {
++          type: 'doc',
++          id: 'libraries/ulink/index',
++          label: 'µLink',
++        },
+       ],
+     },
+     {
+diff --git a/src/pages/aciduino.mdx b/src/pages/aciduino.mdx
+index 3e7b6c2..efe0931 100644
+--- a/src/pages/aciduino.mdx
++++ b/src/pages/aciduino.mdx
+@@ -1,12 +1,12 @@
+ ---
+ title: Aciduino, open live sequencer for acid and drums
+-description: A live sequencer with up to 16 tracks of bass lines and drums, pattern generators and mute scenes. Open firmware for Teensy, ESP32 and Arduino Mega.
++description: A live sequencer with mono, poly and drum tracks, pattern generators and mute scenes. Open firmware for Teensy, ESP32 and Arduino Mega.
+ image: /img/social/aciduino.png
+ blocks:
+   - _template: "hero"
+     kind: "Live sequencer"
+     title: "Aciduino"
+-    subtitle: "Bass lines and drums on up to 16 tracks. Write patterns by hand or let the generators start one, then play the whole set with patterns and mutes."
++    subtitle: "Bass lines and drums on mono, poly and drum tracks. Write patterns by hand or let the generators start one, then play the whole set with patterns and mutes."
+     pattern: true
+     tone: "lime"
+     actions:
+@@ -17,11 +17,62 @@ blocks:
+         href: "/docs/sequencer/aciduino-v2"
+         style: "outline"
+         _template: "link"
+-    note: "v2.0.0, free and open source."
++    note: "v2.0.0, free and open source. v2.1 is in development."
+ ---
+ 
+ Aciduino is a sequencer that you hold in your hands. It plays your synths and drum machines over MIDI, with a programming style inspired by the TB-303 and the TR-808. You build it with common parts, and it belongs to you: the firmware, the schematics and the 3D case files are all open.
+ 
++## New in v2.1
++
++A new interface, and tracks that play chords. Version 2.1 is in development: try it from the [`develop` branch](https://github.com/midilab/aciduino/tree/develop), or read the [manual](/docs/sequencer/aciduino-v2-1/#user-interface).
++
++<CardSection
++  cards={[
++    {
++      _template: "Card",
++      title: "Poly Tracks",
++      photo: "/img/aciduino/cards/keys.webp",
++      content:
++        "Write or play chords on each step. Any of the 8 tracks can be mono, poly or drum: start with 4 mono, 2 poly and 2 drum tracks, and change them as you like."
++    },
++    {
++      _template: "Card",
++      title: "Everything in 8 Pages",
++      photo: "/img/aciduino/cards/map.webp",
++      content:
++        "Hold SHIFT and press a pad: the first 8 open a page, the last 8 select a track. What the pads do is on the screen, in the same place. For uONE and ESP32 boards."
++    },
++    {
++      _template: "Card",
++      title: "Live Effects",
++      photo: "/img/aciduino/cards/perform.webp",
++      content:
++        "Loop, roll, fill, octave, reverse and drop, while you hold a pad. Mute tracks at once, or all together on the next bar. Your pattern is never changed."
++    },
++    {
++      _template: "Card",
++      title: "Patterns That Wait",
++      photo: "/img/aciduino/cards/pattern-wait.webp",
++      content:
++        "The next pattern comes on the bar. Change all the tracks or only some of them, chain up to 16 patterns, and bring the saved one back when you went too far."
++    },
++    {
++      _template: "Card",
++      title: "Longer Tracks",
++      photo: "/img/aciduino/cards/step-2.webp",
++      content:
++        "Up to 1024 steps on ESP32-S3, Teensy 3.6 and 4, 512 on ESP32 and 64 on Arduino Mega. Loop one bar while you work on it, or double the track in one press."
++    },
++    {
++      _template: "Card",
++      title: "Generators at Hand",
++      photo: "/img/aciduino/cards/generate.webp",
++      content:
++        "Acid lines and euclidean drums, with each parameter on its own pad. Don't like the result? One pad brings your notes back."
++    }
++  ]}
++/>
++
+ ## For the stage
+ 
+ <CardSection
+@@ -88,7 +139,7 @@ Aciduino is a sequencer that you hold in your hands. It plays your synths and dr
+ 
+ | | |
+ | --- | --- |
+-| Tracks | Up to 16, each one a 303 (bass line) or an 808 (drum) track |
++| Tracks | Up to 16, each one a 303 (bass line) or an 808 (drum) track. Poly tracks with v2.1 |
+ | 303 step | Note, octave, rest, tie, slide, accent |
+ | 808 step | Voice, note, accent, roll |
+ | Display | OLED |
+@@ -115,6 +166,6 @@ Phuture's "Acid Tracks" with two 303 tracks and one 808 track, played live only
+ | **Aciduino V1 PCB** | The first version: two bass line tracks on an Arduino Nano. Board made by ijnekenamay. | [Buy the PCB at Pusherman](https://pushermanproductions.com/products/midilab-aciduino-303-style-midi-sequencer-pcb-only) |
+ | **Aciduino V1** | The same, with your own parts. | [Build it](https://github.com/midilab/aciduino/tree/master/v1/) |
+ 
+-The uONE, our own open board that runs Aciduino, is in development. [Read about it and join the watchlist](/blog/uone).
++The uONE, our own open board that runs Aciduino, is coming as a desktop instrument and as a Eurorack module. [See it in the shop](/shop).
+ 
+ *Roland, TB-303, TR-808 and TR-909 are registered trademarks of Roland Corporation. Aciduino is not affiliated with or endorsed by Roland Corporation.*
+diff --git a/src/pages/shop.js b/src/pages/shop.js
+new file mode 100644
+index 0000000..fc170ee
+--- /dev/null
++++ b/src/pages/shop.js
+@@ -0,0 +1,138 @@
++import React, { useState } from 'react';
++import Layout from '@theme/Layout';
++import Link from '@docusaurus/Link';
++import { Eye, Check } from 'lucide-react';
++import { Hero } from '../components/Hero';
++import Watchlist from '../components/Watchlist';
++import styles from './shop.module.css';
++
++// to start selling one: give it a `price` and a `buyUrl`. It gets a Buy button and
++// leaves the watchlist
++const products = [
++  {
++    id: 'desktop',
++    name: 'uONE Desktop',
++    image: '/img/uone/uone-desktop.webp',
++    alt: 'uONE desktop in cream and blue grey, with a display, 16 pads, a knob and a d-pad',
++    text: 'An instrument in a box of its own, small enough for any corner of the table. Starts with Aciduino, its first official firmware.',
++    specs: [
++      ['Size', 'about 11 x 10 cm'],
++      ['Jacks', 'at the back'],
++      ['Power', 'USB-C'],
++    ],
++  },
++  {
++    id: 'eurorack',
++    name: 'uONE Eurorack',
++    image: '/img/uone/uone-eurorack-cables.webp',
++    alt: 'uONE as a Eurorack module, with patch cables and USB on the front',
++    text: 'The same board as a module for your rack, with the same firmwares. Every jack is on the front.',
++    specs: [
++      ['Size', '3U, 20 HP'],
++      ['Jacks', 'on the front'],
++      ['Power', 'rack ±12 V or USB-C'],
++    ],
++  },
++];
++
++const both = [
++  ['Play', '16 pads with lights, d-pad, a smooth endless knob, 3 keys and SHIFT'],
++  ['See', '2.42 inch OLED display'],
++  ['MIDI', 'in and out on 3.5 mm jacks, and a USB-C port for keyboards and controllers'],
++  ['Modular', 'clock in and 2 gate outputs'],
++  ['Sound', '32-bit stereo audio output'],
++  ['Brain', 'ESP32-S3 with 16 MB of flash and 8 MB of PSRAM'],
++  ['Memory', 'microSD card, for what each firmware needs to save'],
++  ['Grow', <>two ports for <Link to="/uLink">µLink</Link> modules</>],
++  ['Open', <>schematics, board and case files are <Link to="https://github.com/midilab/uMODULAR/tree/develop/v2/brain/esp32">on GitHub</Link></>],
++];
++
++export default function Shop() {
++  const [watched, setWatched] = useState([]);
++  const toggle = (id) =>
++    setWatched((w) => (w.includes(id) ? w.filter((i) => i !== id) : [...w, id]));
++
++  return (
++    <Layout
++      title="Shop"
++      description="uONE, an open hardware board for music firmwares, as a desktop instrument and as a Eurorack module. Aciduino is its first official firmware. Coming soon: join the watchlist."
++      image="/img/uone/uone-desktop.webp"
++    >
++      <Hero
++        data={{
++          title: 'Coming soon',
++          subtitle: 'uONE: one open board, many firmwares. Aciduino is the first. Keep watching.',
++          actions: [{ title: 'Join the watchlist', href: '#watchlist', _template: 'link' }],
++        }}
++      />
++      <main className={styles.container}>
++        <div className={styles.products}>
++          {products.map((p) => {
++            const on = watched.includes(p.id);
++            return (
++              <article key={p.id} className={styles.product}>
++                <div className={styles.photo}>
++                  <img src={p.image} alt={p.alt} width="1200" height="900" />
++                  <span className={styles.badge}>{p.price ?? 'Coming soon'}</span>
++                </div>
++                <div className={styles.body}>
++                  <h2>{p.name}</h2>
++                  <p>{p.text}</p>
++                  <dl className={styles.specs}>
++                    {p.specs.map(([k, v]) => (
++                      <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
++                    ))}
++                  </dl>
++                  {p.buyUrl ? (
++                    <Link className="button button--primary button--lg" to={p.buyUrl}>Buy</Link>
++                  ) : (
++                    <button
++                      type="button"
++                      aria-pressed={on}
++                      className={`button button--lg ${on ? 'button--primary' : 'button--outline'}`}
++                      onClick={() => toggle(p.id)}
++                    >
++                      {on ? <Check className="icon-sm" /> : <Eye className="icon-sm" />}
++                      {on ? 'On your watchlist' : 'Watch this one'}
++                    </button>
++                  )}
++                </div>
++              </article>
++            );
++          })}
++        </div>
++        <p className={styles.note}>
++          These pictures are computer renders, and the display is an example. The boards are not made yet, so
++          details can change. The firmware for the gate and audio outputs is still to come.
++        </p>
++
++        <section className={styles.both}>
++          <h2>Inside both</h2>
++          <dl>
++            {both.map(([k, v]) => (
++              <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
++            ))}
++          </dl>
++        </section>
++
++        <Watchlist
++          products={products.filter((p) => !p.buyUrl)}
++          watched={watched}
++          toggle={toggle}
++        />
++
++        <section className={styles.now}>
++          <h2>Can't wait?</h2>
++          <p>
++            Build an Aciduino on a breadboard with the{' '}
++            <Link to="/docs/sequencer/aciduino-v2-1/">documentation</Link>, or get the{' '}
++            <Link to="https://pushermanproductions.com/products/midilab-aciduino-303-style-midi-sequencer-pcb-only?_pos=1&_sid=19a45a8e5&_ss=r">
++              PCB of the first version
++            </Link>{' '}
++            from Pusherman.
++          </p>
++        </section>
++      </main>
++    </Layout>
++  );
++}
+diff --git a/src/pages/shop.module.css b/src/pages/shop.module.css
+new file mode 100644
+index 0000000..d13eb37
+--- /dev/null
++++ b/src/pages/shop.module.css
+@@ -0,0 +1,136 @@
++.container {
++  display: grid;
++  gap: 4rem;
++  max-width: 1152px;
++  margin: 0 auto;
++  padding: 3rem 1rem 6rem;
++}
++
++.products {
++  display: grid;
++  gap: 1.5rem;
++}
++
++.product {
++  display: flex;
++  flex-direction: column;
++  overflow: hidden;
++  border: 1px solid var(--border);
++  border-radius: 0.75rem;
++  background: var(--card-bg);
++}
++
++.photo {
++  position: relative;
++}
++
++.photo img {
++  display: block;
++  width: 100%;
++  height: auto;
++  margin: 0;
++  border-radius: 0;
++  aspect-ratio: 4 / 3;
++  object-fit: cover;
++}
++
++.badge {
++  position: absolute;
++  top: 1rem;
++  left: 1rem;
++  padding: 0.25rem 0.75rem;
++  border-radius: 9999px;
++  background: var(--primary);
++  color: var(--primary-fg);
++  font-size: 0.875rem;
++  font-weight: 550;
++}
++
++.body {
++  display: flex;
++  flex: 1;
++  flex-direction: column;
++  align-items: flex-start;
++  gap: 1rem;
++  padding: 1.5rem;
++}
++
++.body h2 {
++  margin: 0;
++  padding: 0;
++  border: 0;
++  font-size: 1.5rem;
++}
++
++.body p {
++  margin: 0;
++  color: var(--muted-fg);
++}
++
++.body button {
++  margin-top: auto;
++}
++
++.specs {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 1rem 2rem;
++  margin: 0;
++}
++
++.specs dt,
++.both dt {
++  color: var(--muted-fg);
++  font-size: 0.875rem;
++  font-weight: 400;
++}
++
++.specs dd,
++.both dd {
++  margin: 0;
++}
++
++.note {
++  margin: -2.5rem 0 0;
++  color: var(--muted-fg);
++  font-size: 0.875rem;
++}
++
++.both h2,
++.now h2 {
++  font-size: 1.875rem;
++}
++
++.both dl {
++  display: grid;
++  margin: 1.5rem 0 0;
++}
++
++.both dl > div {
++  display: grid;
++  grid-template-columns: 6rem 1fr;
++  gap: 1rem;
++  padding: 0.875rem 0;
++  border-top: 1px solid var(--border);
++}
++
++.now p {
++  margin: 0;
++  color: var(--muted-fg);
++}
++
++@media (min-width: 768px) {
++  .container {
++    padding-left: 1.5rem;
++    padding-right: 1.5rem;
++  }
++
++  .products {
++    grid-template-columns: 1fr 1fr;
++  }
++
++  .both dl {
++    grid-template-columns: 1fr 1fr;
++    column-gap: 3rem;
++  }
++}
+diff --git a/src/pages/uCtrl.mdx b/src/pages/uCtrl.mdx
+index 21249b9..ff2cab0 100644
+--- a/src/pages/uCtrl.mdx
++++ b/src/pages/uCtrl.mdx
+@@ -116,6 +116,13 @@ Think of µCtrl as the software brain connecting your hardware ideas. It provide
+       title: "PAGE UI System",
+       content:
+         "Build complex, interactive user interfaces. Provides a structured environment using components and pages for modular application design."
++    },
++    {
++      _template: "Card",
++      title: "LINK (Remote Modules)",
++      to: "/uLink",
++      content:
++        "Use pads, CV and gates that live on other boards, over one cable. Built on µLink."
+     }
+   ]}
+ />
+diff --git a/src/pages/uLink.mdx b/src/pages/uLink.mdx
+new file mode 100644
+index 0000000..b7aa9dd
+--- /dev/null
++++ b/src/pages/uLink.mdx
+@@ -0,0 +1,111 @@
++---
++title: µLink
++description: Protocol and library to build an electronic music instrument out of separate modules.
++blocks:
++  - _template: "hero"
++    title: "µLink"
++    subtitle: "One brain, many modules, one cable. Build your instrument out of boards that work as a single device."
++    actions:
++      - title: "Read the Docs"
++        href: "/docs/libraries/ulink/"
++        _template: "link"
++      - title: "Browse µLink Repository"
++        href: "https://github.com/midilab/uLink/tree/develop"
++        _template: "link"
++---
++
++**µLink** connects the boards of [µMODULAR](/umodular) v2. The brain runs your app. Each module — pads, LEDs, CV, gates — has a small microcontroller of its own, and describes itself as a list of parameters that you set and get.
++
++![A brain with two buses: CV and gate modules on I2C-A, pads on I2C-B](/img/ulink/ulink-bus.svg)
++
++```cpp
++// which module, which parameter, value
++uLink.setParam(CV, CV16_OUT + 3, pitch);
++uint16_t held = uLink.getParam(STRIP, STRIP_BUTTON + 5);
++```
++
++<Admonition type="caution" title="Early version">
++  µLink is a v0.2 draft, tested on a simulated bus and not on real hardware yet. It is the right moment to read the protocol and tell us what you would change.
++</Admonition>
++
++## Features
++
++<CardSection
++  cards={[
++    {
++      _template: "Card",
++      title: "Parameters, not registers",
++      content:
++        "A module is a list of named values. Your code says which module, which parameter and which value, and nothing about how the board works inside."
++    },
++    {
++      _template: "Card",
++      title: "Tight on the Clock",
++      content:
++        "CVs and gates are sent one tick ahead and wait in the module. One pulse plays them on all the modules at the same moment, however busy the bus is."
++    },
++    {
++      _template: "Card",
++      title: "Never Waits",
++      content:
++        "Setting a value returns at once and a background task sends it, so you can do it inside a µClock callback."
++    },
++    {
++      _template: "Card",
++      title: "Plug and Play",
++      content:
++        "No addresses and no jumpers. The brain finds the modules, and one that loses its power gets its values back when it returns."
++    },
++    {
++      _template: "Card",
++      title: "Your Own Modules",
++      content:
++        "One header file describes your module to the brain and to its own firmware. You don't need to change the library or ask for permission."
++    },
++    {
++      _template: "Card",
++      title: "Updates Over the Cable",
++      content:
++        "The protocol lets the brain update the firmware of a module from a file, over the same two wires."
++    }
++  ]}
++/>
++
++## Modules
++
++<CardSection
++  cards={[
++    {
++      _template: "Card",
++      title: "track_strip",
++      content: "24 buttons and 24 LEDs, for steps, tracks and mutes."
++    },
++    {
++      _template: "Card",
++      title: "cv16",
++      content: "16 CV outputs."
++    },
++    {
++      _template: "Card",
++      title: "gate16",
++      content: "16 gate outputs."
++    },
++    {
++      _template: "Card",
++      title: "cv8gate8",
++      content: "8 CV outputs and 8 gates on one board."
++    }
++  ]}
++/>
++
++These modules are drafts: what they do is written, and their boards and firmware are on the way.
++
++## Works with
++
++* **Arduino:** ESP32, RP2040, Teensy and STM32, as the brain. As a module, any core that can be an I²C target.
++* **[µCtrl](/uCtrl):** turn on its LINK module and use the same calls from `uCtrl.link`.
++* **Anything else:** the core is plain C, with no allocation and no dependencies. The README has a Raspberry Pi example.
++
++## Getting Started
++
++Read the **[µLink documentation](/docs/libraries/ulink/)**, or go to the **[µLink GitHub Repository](https://github.com/midilab/uLink/tree/develop)** for the protocol and the code.
+diff --git a/src/pages/umodular.mdx b/src/pages/umodular.mdx
+index 4a7f4d0..63a1b7d 100644
+--- a/src/pages/umodular.mdx
++++ b/src/pages/umodular.mdx
+@@ -26,6 +26,7 @@ Spend your time on creative features, not low-level coding headaches. Our firmwa
+ 
+ * **Cross-Platform:** Compatible with various microcontroller architectures (AVR, ARM).
+ * **Intuitive API:** Provides safe and easy-to-use functions for handling timing (like the popular `µClock`), inputs, outputs, MIDI, and more.
++* **Modules That Talk:** [µLink](/uLink) connects a brain and its modules over one cable, for the µMODULAR v2 boards.
+ 
+ ## Applications
+ 
+@@ -39,7 +40,7 @@ Spend your time on creative features, not low-level coding headaches. Our firmwa
+       youtubeVid: "7D5RpPdX0to",
+       plainCover: true,
+       content:
+-        "Roland-inspired step sequencer (up to 16 tracks) with deep control grid. Uses µClock and µCtrl for clock, MIDI I/O, controls, & display - **by Midilab**."
++        "Roland-inspired step sequencer with mono, poly and drum tracks. Uses µClock and µCtrl for clock, MIDI I/O, controls, & display - **by Midilab**."
+     },
+     {
+       _template: "Card",

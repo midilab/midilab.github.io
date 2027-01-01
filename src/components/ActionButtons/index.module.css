@@ -1,15 +1,20 @@
 .buttonsContainer {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+/* on phones they share the line, and fill it */
+.buttonsContainer > * {
+  flex: 1 1 auto;
 }
 
 @media (min-width: 640px) {
   .buttonsContainer {
-    flex-direction: row;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 1.5625rem;
+  }
+
+  .buttonsContainer > * {
+    flex: none;
   }
 }

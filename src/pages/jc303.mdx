@@ -1,136 +1,108 @@
 ---
-title: JC-303
-description: Roland TB-303 Clone Plugin
+title: JC-303, free TB-303 clone plugin
+description: A free, open source TB-303 clone with community mods, AI overdrive and an acid sequencer, for Windows, macOS and Linux. VST2, VST3, LV2, CLAP and AU.
+image: /img/social/jc303.png
 blocks:
   - _template: "hero"
+    kind: "Acid bass line plugin"
     title: "JC-303"
-    subtitle: "Unlock the iconic sound of Roland's TB-303 with JC-303, a faithful emulation of the legendary acid house and techno synth, available free of charge (!) as a VST2, VST3, LV2, CLAP, and AU plugin for Linux, macOS, or Windows DAWs."
+    subtitle: "The 303 for everyone: a TB-303 clone with community mods, AI overdrive and its own acid sequencer. Free and open source."
+    image: "/img/home/jc303.webp"
+    imageAlt: "JC-303 panel with knobs, a display and 16 steps"
+    tone: "silver"
     actions:
-      - title: "Download for Windows"
+      - title: "Windows"
         href: "https://github.com/midilab/jc303/releases/download/v0.14.1/jc303-0.14.1-windows_x64-plugins.zip"
         _template: "link"
-      - title: "Download for macOS"
+      - title: "macOS"
         href: "https://github.com/midilab/jc303/releases/download/v0.14.1/jc303-0.14.1-macos_universal-plugins.zip"
         _template: "link"
-      - title: "Download for Linux"
+      - title: "Linux"
         href: "https://github.com/midilab/jc303/releases/download/v0.14.1/jc303-0.14.1-linux_x64-plugins.zip"
         _template: "link"
+    note: "Download v0.14.1. VST2, VST3, LV2, CLAP and AU."
 ---
 
-![](/img/jc303/jc303.png)
-
-## Key Features
-
-As far as software emulations of the TB-303 go and according to [Acid Voice](https://acidvoice.com/tb_303_vst_plugin_software.htm#jc303 "Website with honest reviews of TB-303 clones, among other things."), JC-303 comes right after popular commercial and proprietary plugins such as AudioRealism's [Bass Line](https://audiorealism.se/products/audiorealism-bass-line-3 "Critically acclaimed TB-303 emulation plugin") or D16's [Phoscyon](https://d16.pl/phoscyon2 "Emulation of the legendary TB-303 silver box").
+## What is inside
 
 <CardSection
   cards={[
     {
-      type: "title",
-      title: "Authentic TB-303 Sound",
       _template: "Card",
+      title: "The 303 sound",
       content:
-        "The JC-303 sound engine is based on Open303, a project that has benefited from over 15 years of community-driven development, research, and reverse engineering to achieve an incredibly accurate TB-303 emulation that faithfully resembles the original."
+        "The engine is based on Open303, more than 15 years of community research on the original circuit."
     },
     {
       _template: "Card",
-      title: "A.I. Overdrive Section",
+      title: "Eight filters",
       content:
-        "JC-303 includes a GuitarML based overdrive section with game-changing pedal and amp emulations driven by research and development around artificial intelligence and machine learning."
-    },
-    {
-      type: "title",
-      title: "Devilfish Inspired Mods",
-      _template: "Card",
-      content:
-        "Created by Robin Whittle in 1993 and considered one of the most sought-after third-party modifications of the original TB-303, some of the Devil Fish modifications are also available with the JC-303 Bass Line."
+        "From the original TeeBee and the SPICE-calibrated Spicy to circuit models of the Korg MS-20, Juno-106, EDP Wasp, Doepfer A-124, Oberheim SEM and ARP 4075."
     },
     {
       _template: "Card",
-      title: "Open-Source",
+      title: "Three oscillators",
       content:
-        "From DSP to GUI, all the source code and resources to compile, learn, or modify are available for life and free. Want to contribute to the project? Simply fork the repository and submit a pull request."
+        "The original voice, the Alpha Juno family with a supersaw, and a JP-8000 style phase shaper."
     },
     {
-      type: "title",
-      title: "Cross-Platform",
       _template: "Card",
+      title: "AI overdrive",
       content:
-        "JC-303 is available for all three major desktop music production platforms; Windows, macOS, and Linux."
+        "Neural models that learned the sound of real pedals and amps, based on GuitarML. 37 come inside, and you can load more."
     },
     {
-      type: "title",
-      title: "Plugin Versatility",
       _template: "Card",
+      title: "Mods",
       content:
-        "JC-303 offers VST2, VST3, LV2, CLAP and AU compatibility for seamless integration with your favorite DAWs."
+        "Mods inspired by Robin Whittle's Devil Fish: longer and shorter decays, soft attack, slide time and filter FM."
     },
     {
-      type: "title",
-      title: "Oscillator Models",
       _template: "Card",
+      title: "Mod matrix and LFO",
       content:
-        "Beyond the original Open303 voice, JC-303 adds two more oscillator models: the Roland Alpha Juno DCO family with a JP-8000-style supersaw, and the JP-8000 Phaseshaper with triangle modulation, ripple supersaw and vector-phaseshaping formant."
+        "Four slots, each with its source, destination and amount. Send the accent, the key or a random value to cutoff, pitch, pulse width and more."
     },
     {
-      type: "title",
-      title: "Eight Filter Models",
       _template: "Card",
+      title: "Step sequencer",
       content:
-        "Swap the filter to change the whole character of the 303. Eight models are included, from the original TeeBee and the SPICE-calibrated Spicy to circuit models of the Korg MS-20, Roland Juno-106, EDP Wasp, Doepfer A-124, Oberheim SEM and ARP 4075."
+        "The 16-step acid sequencer of Aciduino, with accent, slide, tie, swing and generators, locked to the audio thread. It sends MIDI to the host too."
     },
     {
-      type: "title",
-      title: "Mod Matrix & LFO",
       _template: "Card",
+      title: "Presets you can share",
       content:
-        "A four-slot modulation matrix, each slot with its own source, destination and bipolar amount, fed by a full LFO. Route sources like Env+, Accent, Key, Random and Cutoff to cutoff, pitch, pulse width, resonance, overdrive and more."
-    },
-    {
-      type: "title",
-      title: "Acid Step Sequencer",
-      _template: "Card",
-      content:
-        "A full 16-step acid sequencer ported from Aciduino V2, clocked sample-accurately from the audio thread. Accent, slide and tie per step, plus mute, hammer, per-step reverse and full reverse playback, swing, pattern offsets and a generative engine."
-    },
-    {
-      type: "title",
-      title: "Presets & Banks",
-      _template: "Card",
-      content:
-        "Every sound is a plain JSON file and every bank is a folder, so presets are easy to edit, back up and share. A factory bank ships in the box, two assignable mod knobs keep your most-used parameters at hand, and community banks can become factory presets."
-    },
-    {
-      type: "title",
-      title: "Microtuning",
-      _template: "Card",
-      content:
-        "Load AnaMark .tun scale files straight from the Tuning knob's right-click menu, or reset to 12-TET. The active scale is saved with the project."
+        "Each sound is a JSON file and each bank is a folder: easy to edit, to keep and to share. Microtuning with .tun files."
     }
   ]}
 />
 
-## Community Driven
+[Acid Voice](https://acidvoice.com/tb_303_vst_plugin_software.htm#jc303), a site dedicated to the TB-303 and its heirs, lists JC-303 next to commercial plugins such as [AudioRealism Bass Line](https://audiorealism.se/products/audiorealism-bass-line-3) and [D16 Phoscyon](https://d16.pl/phoscyon2).
+
+Want the same sequencer in your hands? [Aciduino](/aciduino) is the hardware version: it plays your real synths.
+
+## Community
 
 JC-303 is a community-driven project open to contributions in coding, testing, bug reporting/fixing, design, and ideas for improvements. JC-303 also makes use of other open-source projects, such as Open303 and GuitarML.
 
-### Open303 Based
+### Open303
 
-Over the course of a decade, a community of TB-303 enthusiasts led by [Robin Schmidt](https://github.com/RobinSchmidt/ "TB-303 enthusiast with master's degrees in communications, computer science, and acoustics"), has been hard at work on the Open303 project, intending to create an open-source digital emulation of the TB-303. They dove deep into their oscilloscopes, engaged in circuit reverse engineering, and debated the inner workings of our beloved TB-303, striving to achieve the closest possible replica of the original TB-303 synthesizer with all its quirks and rich character. And all of this started in 2009 when Robin Schmidt posted a [call for collaborators](https://www.kvraudio.com/forum/viewtopic.php?t=262829 "Call for Open303 collaborators on the KVR Audio forum") for his TB-303 emulation project on the KVR Audio forum.
+Over the course of a decade, a community of TB-303 enthusiasts led by [Robin Schmidt](https://github.com/RobinSchmidt/ "TB-303 enthusiast with master's degrees in communications, computer science, and acoustics"), worked on the Open303 project, to create an open-source digital emulation of the TB-303. They dove deep into their oscilloscopes, engaged in circuit reverse engineering, and debated the inner workings of our beloved TB-303, striving to achieve the closest possible replica of the original TB-303 synthesizer with all its quirks and rich character. And all of this started in 2009 when Robin Schmidt posted a [call for collaborators](https://www.kvraudio.com/forum/viewtopic.php?t=262829 "Call for Open303 collaborators on the KVR Audio forum") for his TB-303 emulation project on the KVR Audio forum.
 
-### GuitarML Integration
+### GuitarML
 
 By capturing the sound output of real overdrive pedals and cabinets, the [GuitarML](https://guitarml.com/) project uses machine learning to train models that can be used in real-time to recreate the sound of actual overdrive! It is a community-driven project with a large and growing library of trained pedal and cabinet models available for download and testing, offering sheer unlimited tonal possibilities.
 
-### Aciduino Based
+### Aciduino
 
-JC-303's step sequencer is based on [Aciduino](/aciduino), an open-source DIY TB-303 step sequencer clone for hardware — an Arduino, Teensy or ESP32. The same sequencer engine now runs inside JC-303.
+The step sequencer comes from [Aciduino](/aciduino), our open hardware sequencer for Teensy, ESP32 and Arduino. The same engine runs in both.
 
-## Installation instructions
+## Installation
 
 Installing JC-303 is straightforward. Just follow the steps for your respective operating system:
 
-1. **Download:** Grab the correct ZIP package for your system (Windows, macOS, or Linux) from the download links at the top of this page.
+1. **Download:** Grab the correct ZIP package for your system (Windows, macOS, or Linux) from the buttons at the top of this page.
 2. **Extract:** Unzip the downloaded file. You will find folders corresponding to different plugin formats (e.g., `VST3`, `AU` for macOS, `LV2`, `CLAP` and `VST`).
 3. **Copy:** Identify the plugin format(s) you want to install and copy the actual plugin files (e.g., `JC303.vst3` folder, `JC303.component`, `JC303.dll`, `JC303.lv2` folder and/or `JC303.clap`) from the extracted folder into your system's standard plugin directory for the respective format.
 
@@ -197,39 +169,9 @@ sudo xattr -rd com.apple.quarantine /Library/Audio/Plug-Ins/LV2/JC303.lv2
 **Rescan:** After copying the files (and de-quarantining on macOS), open your Digital Audio Workstation (DAW) and perform a plugin rescan if it doesn't automatically detect the new JC-303 plugin.
 
 
-## Step Sequencer
+## Manual
 
-JC-303 ships with a full 16-step acid step sequencer ported from [Aciduino V2](https://midilab.co/aciduino), clocked sample-accurately from the audio thread and sending MIDI out to the host. The controls are:
-
-- **Steps:** 16 columns, each with `rest`, `accent`, `slide` and `tie`, showing its pitch name.
-- **Transport:** `PLAY/STOP`, `REC` (step entry), `REST`, `CLEAR` and `gen` (generative).
-- **Pattern length:** right-click any step (1–16), or the `SEQ` page's `Length`.
-- **Generative:** the `FILL`, `ACC`, `SLIDE`, `TIE`, `TONES`, `LOW` and `RANGE` knobs, with `Shift`/`Alt` + `gen` to keep the rhythm or the pitches.
-- **Sequence keyboard:** click a key to set the selected step's note; the mouse wheel transposes it by octave.
-- **`SEQ` page:** `Length`, `Tempo`, `Sync Mode` and `Start Mode`.
-
-The full walkthrough — reverse playback, mute and hammer, swing and the pattern offsets — is in the [documentation](/docs/dsp/jc303#step-sequencer).
-
-## Overdrive
-
-JC-303's overdrive is a neural model of a real drive pedal or amp, based on [GuitarML](https://guitarml.com/). The controls are:
-
-- **Main panel:** the overdrive on/off switch, `DRIVE` and `DRY/WET`.
-- **`OVD` page:** `Model` (the pedal or amp), `Pre VCA` (drive before the amplitude envelope) and `Disperse` (all-pass before the drive).
-
-It ships with a set of built-in models, and more can be dropped into `<Documents>/midilab/JC303/overdrive_models/`. See the [documentation](/docs/dsp/jc303#overdrive) for the models and how to add them.
-
-## Mods
-
-The `MOD` switch turns the modifications on and off; with it off the engine is a stock TB-303. With it on, the LCD `MOD` page exposes:
-
-- **Filter:** `Filter Model`, `Filter Morph`, `Res Trim`, `Filter Quality`, `Filter Tension`, `Filter Saturation`, `Saturation Bias`, `Saturation Rail`, `Bass Comp`, `Filter FM`, `Filter Feedback`.
-- **Oscillator:** `Osc Model`, `Square Model`, `Square Drive`, `Juno Wave`, `Super Detune`, `Super Mix`, `Shaper Mode`, `Shape Drift`, `Formant Split`.
-- **Envelope and timing:** `Normal decay`, `Accent decay`, `Accent sweep`, `Soft attack`, `Slide time`.
-- **Sub oscillator:** `Sub Osc`, `Sub Octave -2/-1`.
-- **LFO and matrix:** `LFO rate`, `LFO depth`, `LFO wave`, `LFO dest`, `LFO phase`, `LFO key sync`, `LFO contour`, `Env dest`, `Env amount`, and the `Mod 3` / `Mod 4` source, dest and amount rows.
-
-Each mod is explained in the [documentation](/docs/dsp/jc303#mods).
+The [documentation](/docs/dsp/jc303) explains everything: the [panel](/docs/dsp/jc303#controls), the [step sequencer](/docs/dsp/jc303#step-sequencer), the [overdrive models](/docs/dsp/jc303#overdrive), the [mods](/docs/dsp/jc303#mods) and how to make and [share presets](/docs/dsp/jc303#share-your-presets).
 
 *Disclaimer: Roland and TB-303 are registered trademarks of the Roland Corporation.*\
 *JC-303 is not affiliated with or endorsed by Roland Corporation.*

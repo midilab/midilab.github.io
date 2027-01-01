@@ -1,25 +1,21 @@
 import React from 'react';
-import { CircuitBoard, Cpu, Code2 } from 'lucide-react';
 import styles from './index.module.css';
 
 const pillars = [
   {
-    icon: CircuitBoard,
-    title: 'Open Hardware',
+    title: 'The hardware is yours',
     description:
-      'Thoughtfully crafted designs freely available for you to use, adapt, and distribute under open licenses.',
+      'Schematics and boards are published, in KiCad. Repair your instrument, change it, or have another one made.',
   },
   {
-    icon: Cpu,
-    title: 'Open Firmware',
+    title: 'The firmware is yours',
     description:
-      'Modular, multi-architecture libraries freeing you from vendor lock-in and platform constraints.',
+      'Read it, change it, or load another one. The same code runs on many boards, so you are not tied to one chip.',
   },
   {
-    icon: Code2,
-    title: 'Open Source',
+    title: 'And it stays yours',
     description:
-      'MIT licensed releases enabling you to understand, adapt, and collaborate on our projects.',
+      'No account, no online check, no end of support that kills it. Open licenses (MIT, GPL and CC-BY-SA) do not expire.',
   },
 ];
 
@@ -28,27 +24,20 @@ export default function PhilosophySection() {
     <section id="philosophy" className={`${styles.section} anchor-offset`}>
       <div className={styles.container}>
         <div className={styles.header}>
-          <h2 className={styles.heading}>Open all the way down</h2>
+          <h2 className={styles.heading}>Open from the copper to the code</h2>
           <p className={styles.desc}>
-            Every layer of the stack is open — from the copper traces to the
-            source code — so you can learn, remix, and truly own your
-            instruments.
+            A live set depends on gear that you can trust for years. With ours, nothing
+            is locked: not the board, not the code, not the files.
           </p>
         </div>
 
         <div className={styles.grid}>
-          {pillars.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <div key={pillar.title} className={styles.card}>
-                <div className="icon-box">
-                  <Icon />
-                </div>
-                <h3 className={styles.cardTitle}>{pillar.title}</h3>
-                <p className={styles.cardDesc}>{pillar.description}</p>
-              </div>
-            );
-          })}
+          {pillars.map((pillar) => (
+            <div key={pillar.title}>
+              <h3 className={styles.cardTitle}>{pillar.title}</h3>
+              <p className={styles.cardDesc}>{pillar.description}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

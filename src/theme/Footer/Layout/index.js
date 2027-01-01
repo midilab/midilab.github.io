@@ -14,7 +14,7 @@ export default function FooterLayout({style, links, logo, copyright}) {
             <div className="footer__brand-row">
               {logo}
             </div>
-            <p className="footer__brand-desc">Open source DIY electronic music instruments. Built by makers, for makers.</p>
+            <p className="footer__brand-desc">Open electronic musical instruments.</p>
           </div>
         )}
         {links}

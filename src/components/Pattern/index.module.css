@@ -1,0 +1,87 @@
+/* 16 steps at 126 BPM = 1.904s */
+@keyframes play {
+  0%, 5% { background: #f4ffe0; }
+  14%, 100% { background: var(--pad); }
+}
+
+.pattern i,
+.steps i {
+  animation: play 1.904s linear infinite;
+  animation-delay: calc(var(--step) * 0.119s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pattern i,
+  .steps i {
+    animation: none;
+  }
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(0.25rem, 1.5vw, 0.5rem);
+}
+
+.steps i {
+  display: grid;
+  place-items: end start;
+  aspect-ratio: 1;
+  padding: clamp(0.25rem, 2vw, 0.5rem);
+  border-radius: 0.5rem;
+  --pad: oklch(0.25 0.012 260);
+  background: var(--pad);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-style: normal;
+  line-height: 1;
+  color: var(--muted-fg);
+}
+
+.steps .on {
+  --pad: var(--primary);
+  color: var(--primary-fg);
+}
+
+.pattern {
+  display: grid;
+  gap: clamp(0.25rem, 0.8vw, 0.5rem);
+  width: 100%;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 1rem;
+  background: #0e1014;
+}
+
+.track {
+  display: grid;
+  grid-template-columns: 2.25rem repeat(16, minmax(0, 1fr));
+  gap: clamp(0.15rem, 0.5vw, 0.375rem);
+  align-items: center;
+}
+
+.track span {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  color: #aab0ba;
+}
+
+.track i {
+  height: clamp(1.75rem, 5vw, 3.25rem);
+  border-radius: 0.2rem;
+  --pad: #262a31;
+  background: var(--pad);
+}
+
+.track .on {
+  --pad: color-mix(in oklab, var(--primary) 55%, #0e1014);
+}
+
+.track .accent {
+  --pad: var(--primary);
+}
+
+@media (min-width: 700px) {
+  .steps {
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+  }
+}

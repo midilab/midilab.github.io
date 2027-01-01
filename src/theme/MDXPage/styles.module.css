@@ -1,13 +1,35 @@
+/* padding and not margin, so the colour behind has no gaps */
+.main {
+  padding: 1.5rem 0;
+}
+
+/* the text starts on the same line as the hero and the menu */
 .mdxPageWrapper {
-  justify-content: center;
+  justify-content: space-between;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.mdxPageWrapper > :global(.col) {
+  padding: 0;
+}
+
+.mdxPageWrapper article {
+  max-width: 760px;
+  margin: 0;
 }
 
 .mdxPageWrapper article h1:first-child {
   margin-top: 0;
 }
 
-@media screen and (max-width: 768px) {
-  .mdxPageWrapper article {
+.mdxPageWrapper article h2 {
+  border: 0;
+}
+
+@media (min-width: 640px) {
+  .mdxPageWrapper {
     padding: 0 1.5rem;
   }
 }
