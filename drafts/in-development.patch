@@ -1,5 +1,5 @@
 diff --git a/docs/index.mdx b/docs/index.mdx
-index fa8e1a3..27ff6d4 100644
+index 60f75d0..80d54ee 100644
 --- a/docs/index.mdx
 +++ b/docs/index.mdx
 @@ -51,6 +51,11 @@ Open hardware designs, modular firmware libraries, and free DSP plugins — all
@@ -389,10 +389,10 @@ index 2aaf8bf..9ddf167 100644
              ],
            },
 diff --git a/sidebars.js b/sidebars.js
-index 8f8018b..a2f9a0a 100644
+index 8135ee9..1d90b41 100644
 --- a/sidebars.js
 +++ b/sidebars.js
-@@ -63,6 +63,11 @@ const sidebars = {
+@@ -50,6 +50,11 @@ const sidebars = {
            id: 'libraries/umodular/index',
            label: 'µMODULAR',
          },
@@ -404,22 +404,39 @@ index 8f8018b..a2f9a0a 100644
        ],
      },
      {
+diff --git a/src/components/FeaturedProjects/index.js b/src/components/FeaturedProjects/index.js
+index 5b5914d..c1adc9e 100644
+--- a/src/components/FeaturedProjects/index.js
++++ b/src/components/FeaturedProjects/index.js
+@@ -43,9 +43,9 @@ export default function FeaturedProjects() {
+         <div className={styles.text}>
+           <h2>Aciduino</h2>
+           <p>
+-            Turn your synths into an acid machine: a <span className="nowrap">TB-303</span> and{' '}
+-            <span className="nowrap">TR-808</span> step sequencer clone and MIDI controller. Pattern
+-            grid like Ableton Live, mute grid, pattern generators and live recording.
++            Turn your synths into an acid machine: a step sequencer and MIDI controller for bass
++            lines, chords and drums. Pattern grid like Ableton Live, mute grid, pattern generators,
++            live effects and live recording.
+           </p>
+           <p>Open source, for Teensy, ESP32 and Arduino Mega.</p>
+           <Link className="button button--lg" to="/aciduino">
 diff --git a/src/pages/aciduino.mdx b/src/pages/aciduino.mdx
-index 3e7b6c2..efe0931 100644
+index 97ea131..5f76c7d 100644
 --- a/src/pages/aciduino.mdx
 +++ b/src/pages/aciduino.mdx
 @@ -1,12 +1,12 @@
  ---
- title: Aciduino, open live sequencer for acid and drums
--description: A live sequencer with up to 16 tracks of bass lines and drums, pattern generators and mute scenes. Open firmware for Teensy, ESP32 and Arduino Mega.
-+description: A live sequencer with mono, poly and drum tracks, pattern generators and mute scenes. Open firmware for Teensy, ESP32 and Arduino Mega.
+ title: Aciduino, TB-303 and TR-808 step sequencer clone
+-description: "TB-303 and TR-808 step sequencer clone and MIDI controller: pattern grid, mute grid, generators and live recording. For Teensy, ESP32 and Arduino Mega."
++description: "Step sequencer and MIDI controller for bass lines, chords and drums: pattern grid, mute grid, generators and live effects. For Teensy, ESP32 and Arduino Mega."
  image: /img/social/aciduino.png
  blocks:
    - _template: "hero"
      kind: "Live sequencer"
      title: "Aciduino"
--    subtitle: "Bass lines and drums on up to 16 tracks. Write patterns by hand or let the generators start one, then play the whole set with patterns and mutes."
-+    subtitle: "Bass lines and drums on mono, poly and drum tracks. Write patterns by hand or let the generators start one, then play the whole set with patterns and mutes."
+-    subtitle: "Turn your synths into an acid machine: a TB-303 and TR-808 step sequencer clone and MIDI controller. Pattern grid like Ableton Live, mute grid, pattern generators and live recording."
++    subtitle: "Turn your synths into an acid machine: a step sequencer and MIDI controller for bass lines, chords and drums. Pattern grid like Ableton Live, mute grid, pattern generators, live effects and live recording."
      pattern: true
      tone: "lime"
      actions:
@@ -431,7 +448,7 @@ index 3e7b6c2..efe0931 100644
 +    note: "v2.0.0, free and open source. v2.1 is in development."
  ---
  
- Aciduino is a sequencer that you hold in your hands. It plays your synths and drum machines over MIDI, with a programming style inspired by the TB-303 and the TR-808. You build it with common parts, and it belongs to you: the firmware, the schematics and the 3D case files are all open.
+ Aciduino is a sequencer, not a synth: it plays your synths and drum machines over MIDI. You write the patterns step by step, as on the TB-303 and the TR-808, or record them from a MIDI keyboard. You build it with common parts, and the firmware, the schematics and the 3D case files are open.
  
 +## New in v2.1
 +
@@ -441,45 +458,45 @@ index 3e7b6c2..efe0931 100644
 +  cards={[
 +    {
 +      _template: "Card",
-+      title: "Poly Tracks",
++      title: "Poly tracks",
 +      photo: "/img/aciduino/cards/keys.webp",
 +      content:
 +        "Write or play chords on each step. Any of the 8 tracks can be mono, poly or drum: start with 4 mono, 2 poly and 2 drum tracks, and change them as you like."
 +    },
 +    {
 +      _template: "Card",
-+      title: "Everything in 8 Pages",
++      title: "Interface in 8 pages",
 +      photo: "/img/aciduino/cards/map.webp",
 +      content:
 +        "Hold SHIFT and press a pad: the first 8 open a page, the last 8 select a track. What the pads do is on the screen, in the same place. For uONE and ESP32 boards."
 +    },
 +    {
 +      _template: "Card",
-+      title: "Live Effects",
++      title: "Live effects",
 +      photo: "/img/aciduino/cards/perform.webp",
 +      content:
 +        "Loop, roll, fill, octave, reverse and drop, while you hold a pad. Mute tracks at once, or all together on the next bar. Your pattern is never changed."
 +    },
 +    {
 +      _template: "Card",
-+      title: "Patterns That Wait",
++      title: "Patterns in time",
 +      photo: "/img/aciduino/cards/pattern-wait.webp",
 +      content:
-+        "The next pattern comes on the bar. Change all the tracks or only some of them, chain up to 16 patterns, and bring the saved one back when you went too far."
++        "The next pattern comes on the bar. Change all the tracks or only some of them, chain up to 16 patterns, and go back to the saved one."
 +    },
 +    {
 +      _template: "Card",
-+      title: "Longer Tracks",
++      title: "Longer tracks",
 +      photo: "/img/aciduino/cards/step-2.webp",
 +      content:
 +        "Up to 1024 steps on ESP32-S3, Teensy 3.6 and 4, 512 on ESP32 and 64 on Arduino Mega. Loop one bar while you work on it, or double the track in one press."
 +    },
 +    {
 +      _template: "Card",
-+      title: "Generators at Hand",
++      title: "Generators on the pads",
 +      photo: "/img/aciduino/cards/generate.webp",
 +      content:
-+        "Acid lines and euclidean drums, with each parameter on its own pad. Don't like the result? One pad brings your notes back."
++        "Acid lines and euclidean drums, with each parameter on its own pad. One pad brings your notes back."
 +    }
 +  ]}
 +/>
@@ -487,7 +504,7 @@ index 3e7b6c2..efe0931 100644
  ## For the stage
  
  <CardSection
-@@ -88,7 +139,7 @@ Aciduino is a sequencer that you hold in your hands. It plays your synths and dr
+@@ -88,7 +139,7 @@ Aciduino is a sequencer, not a synth: it plays your synths and drum machines ove
  
  | | |
  | --- | --- |
@@ -496,17 +513,17 @@ index 3e7b6c2..efe0931 100644
  | 303 step | Note, octave, rest, tie, slide, accent |
  | 808 step | Voice, note, accent, roll |
  | Display | OLED |
-@@ -115,6 +166,6 @@ Phuture's "Acid Tracks" with two 303 tracks and one 808 track, played live only
+@@ -115,6 +166,6 @@ Phuture's "Acid Tracks" with two 303 tracks and one 808 track, played live with
  | **Aciduino V1 PCB** | The first version: two bass line tracks on an Arduino Nano. Board made by ijnekenamay. | [Buy the PCB at Pusherman](https://pushermanproductions.com/products/midilab-aciduino-303-style-midi-sequencer-pcb-only) |
  | **Aciduino V1** | The same, with your own parts. | [Build it](https://github.com/midilab/aciduino/tree/master/v1/) |
  
 -The uONE, our own open board that runs Aciduino, is in development. [Read about it and join the watchlist](/blog/uone).
 +The uONE, our own open board that runs Aciduino, is coming as a desktop instrument and as a Eurorack module. [See it in the shop](/shop).
  
- *Roland, TB-303, TR-808 and TR-909 are registered trademarks of Roland Corporation. Aciduino is not affiliated with or endorsed by Roland Corporation.*
+ *Roland, TB-303, TR-808 and TR-909 are registered trademarks of Roland Corporation. Ableton and Ableton Live are trademarks of Ableton AG. Aciduino is not affiliated with or endorsed by them.*
 diff --git a/src/pages/shop.js b/src/pages/shop.js
 new file mode 100644
-index 0000000..fc170ee
+index 0000000..860a38f
 --- /dev/null
 +++ b/src/pages/shop.js
 @@ -0,0 +1,138 @@
@@ -791,13 +808,13 @@ index 0000000..d13eb37
 +  }
 +}
 diff --git a/src/pages/uCtrl.mdx b/src/pages/uCtrl.mdx
-index 21249b9..ff2cab0 100644
+index 6ad4c65..19157fe 100644
 --- a/src/pages/uCtrl.mdx
 +++ b/src/pages/uCtrl.mdx
-@@ -116,6 +116,13 @@ Think of µCtrl as the software brain connecting your hardware ideas. It provide
+@@ -114,6 +114,13 @@ One module for each type of hardware:
        title: "PAGE UI System",
        content:
-         "Build complex, interactive user interfaces. Provides a structured environment using components and pages for modular application design."
+         "Build the interface with pages and components, and use them again in other projects."
 +    },
 +    {
 +      _template: "Card",
@@ -926,23 +943,28 @@ index 0000000..b7aa9dd
 +
 +Read the **[µLink documentation](/docs/libraries/ulink/)**, or go to the **[µLink GitHub Repository](https://github.com/midilab/uLink/tree/develop)** for the protocol and the code.
 diff --git a/src/pages/umodular.mdx b/src/pages/umodular.mdx
-index 4a7f4d0..63a1b7d 100644
+index d3b1704..027d386 100644
 --- a/src/pages/umodular.mdx
 +++ b/src/pages/umodular.mdx
-@@ -26,6 +26,7 @@ Spend your time on creative features, not low-level coding headaches. Our firmwa
+@@ -20,10 +20,11 @@ blocks:
  
- * **Cross-Platform:** Compatible with various microcontroller architectures (AVR, ARM).
- * **Intuitive API:** Provides safe and easy-to-use functions for handling timing (like the popular `µClock`), inputs, outputs, MIDI, and more.
-+* **Modules That Talk:** [µLink](/uLink) connects a brain and its modules over one cable, for the µMODULAR v2 boards.
+ ## Firmware
+ 
+-Two libraries for Arduino and PlatformIO. They run on AVR, Teensy, ESP32 and XIAO M0:
++Three libraries for Arduino and PlatformIO. µClock and µCtrl run on AVR, Teensy, ESP32 and XIAO M0:
+ 
+ * **[µClock](/uClock):** BPM clock, with MIDI and analog sync.
+ * **[µCtrl](/uCtrl):** drivers for pots, buttons, LEDs, touch, MIDI, display and storage.
++* **[µLink](/uLink):** connects a brain and its modules over one cable, for the µMODULAR v2 boards.
  
  ## Applications
  
-@@ -39,7 +40,7 @@ Spend your time on creative features, not low-level coding headaches. Our firmwa
+@@ -37,7 +38,7 @@ DIY and commercial instruments with our modules or our libraries inside:
        youtubeVid: "7D5RpPdX0to",
        plainCover: true,
        content:
--        "Roland-inspired step sequencer (up to 16 tracks) with deep control grid. Uses µClock and µCtrl for clock, MIDI I/O, controls, & display - **by Midilab**."
-+        "Roland-inspired step sequencer with mono, poly and drum tracks. Uses µClock and µCtrl for clock, MIDI I/O, controls, & display - **by Midilab**."
+-        "TB-303 and TR-808 step sequencer clone and MIDI controller, with µClock and µCtrl - **by Midilab**."
++        "Step sequencer and MIDI controller with mono, poly and drum tracks, with µClock and µCtrl - **by Midilab**."
      },
      {
        _template: "Card",

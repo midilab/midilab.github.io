@@ -8,8 +8,8 @@ export default function HeroSection() {
     <section data-tone="dark" className={styles.hero}>
       <h1>Instruments you really own.</h1>
       <p>
-        Electronic musical instruments: sequencers, plugins, firmware and libraries.
-        Open from the hardware to the code.
+        Synth plugins, MIDI sequencers, boards and code libraries for electronic music.
+        All open source.
       </p>
       <div className={styles.ctas}>
         <a className="button button--primary button--lg" href="#projects">

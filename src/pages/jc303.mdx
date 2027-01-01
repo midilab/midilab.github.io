@@ -49,7 +49,7 @@ blocks:
       _template: "Card",
       title: "AI overdrive",
       content:
-        "Neural models that learned the sound of real pedals and amps, based on GuitarML. 37 come inside, and you can load more."
+        "Neural models of real pedals and amps, based on GuitarML. 37 are included, and you can load more."
     },
     {
       _template: "Card",
@@ -67,42 +67,42 @@ blocks:
       _template: "Card",
       title: "Step sequencer",
       content:
-        "The 16-step acid sequencer of Aciduino, with accent, slide, tie, swing and generators, locked to the audio thread. It sends MIDI to the host too."
+        "The 16-step acid sequencer of Aciduino, with accent, slide, tie, swing and generators. It follows your DAW or a MIDI clock, and sends MIDI to the host too."
     },
     {
       _template: "Card",
       title: "Presets you can share",
       content:
-        "Each sound is a JSON file and each bank is a folder: easy to edit, to keep and to share. Microtuning with .tun files."
+        "Each sound is a JSON file and each bank is a folder, easy to edit and to share. Microtuning with .tun files."
     }
   ]}
 />
 
 [Acid Voice](https://acidvoice.com/tb_303_vst_plugin_software.htm#jc303), a site dedicated to the TB-303 and its heirs, lists JC-303 next to commercial plugins such as [AudioRealism Bass Line](https://audiorealism.se/products/audiorealism-bass-line-3) and [D16 Phoscyon](https://d16.pl/phoscyon2).
 
-Want the same sequencer in your hands? [Aciduino](/aciduino) is the hardware version: it plays your real synths.
+Want the same sequencer in hardware? [Aciduino](/aciduino) plays your real synths over MIDI.
 
 ## Community
 
-JC-303 is a community-driven project open to contributions in coding, testing, bug reporting/fixing, design, and ideas for improvements. JC-303 also makes use of other open-source projects, such as Open303 and GuitarML.
+JC-303 is made with its community: you can help with code, tests, bug reports, design and ideas on [GitHub](https://github.com/midilab/jc303). It uses these open source projects:
 
 ### Open303
 
-Over the course of a decade, a community of TB-303 enthusiasts led by [Robin Schmidt](https://github.com/RobinSchmidt/ "TB-303 enthusiast with master's degrees in communications, computer science, and acoustics"), worked on the Open303 project, to create an open-source digital emulation of the TB-303. They dove deep into their oscilloscopes, engaged in circuit reverse engineering, and debated the inner workings of our beloved TB-303, striving to achieve the closest possible replica of the original TB-303 synthesizer with all its quirks and rich character. And all of this started in 2009 when Robin Schmidt posted a [call for collaborators](https://www.kvraudio.com/forum/viewtopic.php?t=262829 "Call for Open303 collaborators on the KVR Audio forum") for his TB-303 emulation project on the KVR Audio forum.
+Open303 is an open source emulation of the TB-303, made by [Robin Schmidt](https://github.com/RobinSchmidt/ "TB-303 enthusiast with master's degrees in communications, computer science, and acoustics") and a community of TB-303 enthusiasts. They measured the original with oscilloscopes and studied its circuit, to get as close as possible to its sound. It started in 2009, with a [call for collaborators](https://www.kvraudio.com/forum/viewtopic.php?t=262829 "Call for Open303 collaborators on the KVR Audio forum") on the KVR Audio forum.
 
 ### GuitarML
 
-By capturing the sound output of real overdrive pedals and cabinets, the [GuitarML](https://guitarml.com/) project uses machine learning to train models that can be used in real-time to recreate the sound of actual overdrive! It is a community-driven project with a large and growing library of trained pedal and cabinet models available for download and testing, offering sheer unlimited tonal possibilities.
+[GuitarML](https://guitarml.com/) uses machine learning to copy the sound of real overdrive pedals and cabinets. Its community shares a large library of trained models, free to download and load in JC-303.
 
 ### Aciduino
 
-The step sequencer comes from [Aciduino](/aciduino), our open hardware sequencer for Teensy, ESP32 and Arduino. The same engine runs in both.
+The step sequencer comes from [Aciduino](/aciduino), our TB-303 and TR-808 step sequencer clone for Teensy, ESP32 and Arduino Mega.
 
 ## Installation
 
-Installing JC-303 is straightforward. Just follow the steps for your respective operating system:
+Three steps, on Windows, macOS and Linux:
 
-1. **Download:** Grab the correct ZIP package for your system (Windows, macOS, or Linux) from the buttons at the top of this page.
+1. **Download:** Get the ZIP package for your system (Windows, macOS, or Linux) from the buttons at the top of this page.
 2. **Extract:** Unzip the downloaded file. You will find folders corresponding to different plugin formats (e.g., `VST3`, `AU` for macOS, `LV2`, `CLAP` and `VST`).
 3. **Copy:** Identify the plugin format(s) you want to install and copy the actual plugin files (e.g., `JC303.vst3` folder, `JC303.component`, `JC303.dll`, `JC303.lv2` folder and/or `JC303.clap`) from the extracted folder into your system's standard plugin directory for the respective format.
 

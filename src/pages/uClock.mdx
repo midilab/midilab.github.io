@@ -1,11 +1,11 @@
 ---
 title: µClock, BPM clock library for Arduino and PlatformIO
-description: A tight BPM clock on hardware timers for AVR, Teensy, STM32, ESP32 and Raspberry Pico. Internal or external sync, up to 960 PPQN.
+description: BPM clock library on hardware timers for AVR, Teensy, STM32, ESP32 and Raspberry Pico. Internal or external sync, shuffle and up to 960 PPQN.
 blocks:
   - _template: "hero"
     title: "µClock"
     kind: "Clock library"
-    subtitle: "A tight BPM clock for your sequencer, drum machine or sync box. It runs on hardware timers, with Arduino and PlatformIO."
+    subtitle: "BPM clock for Arduino and PlatformIO. Hardware timers, internal or external sync, shuffle and up to 960 PPQN, for your sequencer, drum machine or sync box."
     actions:
       - title: "View Releases on GitHub"
         href: "https://github.com/midilab/uClock/releases"
@@ -16,11 +16,9 @@ blocks:
         _template: "link"
 ---
 
-**µClock** is a dedicated library for generating highly accurate, stable BPM (Beats Per Minute) clock signals on microcontroller platforms like Arduino and PlatformIO. It leverages hardware timer interrupts, avoiding the inconsistencies of software-based timing, making it ideal for demanding real-time music applications.
+**µClock** gives your sequencer, drum machine or sync box a stable BPM clock. It uses the hardware timer of the board, so the timing stays stable while the rest of your code is working.
 
-Developed to address the need for robust real-time features in the open-source embedded ecosystem, µClock allows professional-grade timing by managing hardware interrupts and providing safe shared resource access. It supports a wide range of boards including **AVR (ATmega168/328, ATmega16u4/32u4, ATmega2560)** and various **ARM platforms (Teensy, STM32XX, ESP32, Seeed Studio XIAO M0, Raspberry Pico and Pico 2)**.
-
-Whether you're building a sequencer, drum machine, MIDI clock master/slave, or any device needing precise musical timing, µClock provides the reliable foundation.
+It runs on **AVR** (ATmega168/328, ATmega16u4/32u4, ATmega2560), **Teensy**, **STM32**, **ESP32**, **Seeed Studio XIAO M0**, **Raspberry Pico and Pico 2**.
 
 ## Features
 
@@ -28,39 +26,39 @@ Whether you're building a sequencer, drum machine, MIDI clock master/slave, or a
   cards={[
     {
       _template: "Card",
-      title: "Hardware Timer Accuracy",
+      title: "Hardware timer",
       content:
-        "Delivers exceptionally stable and precise timing by using dedicated microcontroller hardware timer, eliminating software loop variations."
+        "The clock runs on a hardware timer of the board and not in your loop, so the steps stay in time."
     },
     {
       _template: "Card",
-      title: "Reliable Real-time Ops",
+      title: "Safe API",
       content:
-        "Designed for demanding tasks like sequencing and synchronization. Provides resource-safe APIs for stable operation during live performance."
+        "Start, stop or change the tempo from your loop or from the callbacks."
     },
     {
       _template: "Card",
-      title: "Flexible External Sync",
+      title: "External sync",
       content:
-        "Follow a MIDI clock, or any other pulse signal. The strict mode, new in v2.4, is made for modular and eurorack: steps play right on the pulses, and wait when the clock stops."
+        "Follow a MIDI clock, or any other pulse signal. The strict mode, new in v2.4, is made for modular and Eurorack: steps play right on the pulses, and wait when the clock stops."
     },
     {
       _template: "Card",
-      title: "Shuffle/Swing Templates",
+      title: "Shuffle",
       content:
-        "Built-in support for swing template build-up, emulate various classic groove machines swings using µClock."
+        "Swing templates for each track: MPC60, TR-909 or your own."
     },
     {
       _template: "Card",
-      title: "Multi-Platform",
+      title: "Arduino IDE and PlatformIO",
       content:
-        "Integrates seamlessly with both the Arduino IDE and PlatformIO build systems, fitting into your preferred development workflow."
+        "The same library and the same code, in the tool you prefer."
     },
     {
       _template: "Card",
-      title: "Broad MCU Support",
+      title: "Many boards",
       content:
-        "Works across popular architectures: AVR (Uno, Mega, Leonardo), ARM (Teensy, STM32, XIAO M0), ESP32, Raspberry Pico and Pico 2, with software fallback for others."
+        "AVR (Uno, Mega, Leonardo), Teensy, STM32, XIAO M0, ESP32, Raspberry Pico and Pico 2. Other boards can use the software timer."
     }
   ]}
 />
@@ -75,27 +73,26 @@ Whether you're building a sequencer, drum machine, MIDI clock master/slave, or a
 
 Read [what changes from v2.3](/docs/libraries/uclock/#from-v23-to-v24), or the [release notes](https://github.com/midilab/uClock/releases/tag/v2.4.0).
 
-## Concepts
+## How it works
 
-* **Callback-Driven API:** Interact with the clock through simple callback functions triggered at specific timing events.
-* **Hardware Timer Interrupts:** Ensures maximum timing precision (on supported boards).
-* **Multiple PPQN Resolutions:** Supports various Pulses Per Quarter Note standards for broad compatibility.
-* **Internal/External Clock Modes:** Operate as a master clock source or sync reliably to an external input, [strict or non-strict](/docs/libraries/uclock/#strict-or-non-strict).
-* **Software Timer Fallback:** Provides basic timing functionality even on boards where hardware timer access is limited or unavailable.
+* **Callbacks:** µClock calls your functions on each pulse, step, sync output, start and stop.
+* **Resolutions:** from 1 to 960 pulses per quarter note (PPQN).
+* **Internal or external clock:** be the master clock, or follow another one, [strict or non-strict](/docs/libraries/uclock/#strict-or-non-strict).
+* **Software timer:** for boards where the hardware timer is not available.
 
-## Supported Resolutions
+## Resolutions
 
-You can set the main output or input PPQN resolution using `setOutputPPQN(value)` or `setInputPPQN(value)` respectively. Available values (constants):
+Set the output resolution with `setOutputPPQN(value)`, and the input with `setInputPPQN(value)`. The values are:
 
-* `PPQN_1`, `PPQN_2`, `PPQN_4` (Common for Eurorack Modular Devices)
-* `PPQN_8`, `PPQN_12`, `PPQN_16` (Some unusual devices out there)
-* `PPQN_24` (Standard MIDI Clock)
-* `PPQN_48`, `PPQN_96` (Common for old-school Sequencers)
-* `PPQN_384`, `PPQN_480`, `PPQN_960` (High Resolution modern Sequencers)
+* `PPQN_1`, `PPQN_2`, `PPQN_4` (Eurorack and modular)
+* `PPQN_8`, `PPQN_12`, `PPQN_16` (less common devices)
+* `PPQN_24` (MIDI clock)
+* `PPQN_48`, `PPQN_96` (older sequencers)
+* `PPQN_384`, `PPQN_480`, `PPQN_960` (modern sequencers)
 
 ## Applications
 
-µClock serves as the timing core for many DIY and commercial music projects:
+DIY and commercial instruments with µClock inside:
 
 <CardSection
   cards={[
@@ -105,69 +102,67 @@ You can set the main output or input PPQN resolution using `setOutputPPQN(value)
       youtubeVid: "7D5RpPdX0to",
       plainCover: true,
       content:
-        "The precise step sequencing and timing rely heavily on µClock's hardware-based clock generation for its Roland-inspired workflow - **by Midilab**."
+        "TB-303 and TR-808 step sequencer clone and MIDI controller - **by Midilab**."
     },
     {
       _template: "Card",
       title: "BlastBeats Groovebox",
       youtubeVid: "yAIz7NxRRRU",
       content:
-        "A commercial FM groovebox with 6 drum voices, 4 synth tracks and analog sync. Its sequencer plays patterns of up to 64 steps, with the timing of µClock - **by Twisted Electrons**."
+        "A commercial FM groovebox with 6 drum voices, 4 synth tracks, analog sync and patterns of up to 64 steps - **by Twisted Electrons**."
     },
     {
       _template: "Card",
       title: "MIDI Looper/Sequencer",
       youtubeVid: "7VqLjlL3LzU",
       content:
-        "µClock provides the essential real-time clock source needed for accurate MIDI event recording, looping, and playback in this custom sequencer - **by ymnkmusic**."
+        "Records, loops and plays MIDI in real time - **by ymnkmusic**."
     },
     {
       _template: "Card",
       title: "MIDI/DIN Sync Box",
       youtubeVid: "OYtPbgozCbE",
       content:
-        "A perfect example of µClock used for synchronization tasks, generating or locking to MIDI and DIN Sync timing signals reliably - **by ymnkmusic**."
+        "Keeps MIDI and DIN Sync gear in time, as the master clock or following another one - **by ymnkmusic**."
     },
     {
       _template: "Card",
       youtubeVid: "ATvXg2jaVuM",
       title: "Oberheim Matrix Controller",
       content:
-        "A commercial controller for Oberheim Matrix with powerfull arpergiator based on µClock - by **Alpes Machines**"
+        "A commercial controller for the Oberheim Matrix, with an arpeggiator - **by Alpes Machines**."
     },
     {
       _template: "Card",
       youtubeVid: "sI0n5H2NAZI?start=308",
       title: "Polyphonic Step Sequencer",
       content:
-        "A DIY powerfull MIDI polyphonic step sequencer with eurorack sync capabilities based on µClock - **by savt22**"
+        "A DIY polyphonic MIDI step sequencer with Eurorack sync - **by savt22**."
     },
     {
       _template: "Card",
       youtubeVid: "klbXwwKKW7c?start=32",
       title: "Gesture Sequencer",
       content:
-        "Mudras is a Eurorack Gesture Sequencer Looper based on µClock. It can be clocked from any source like an Oscillator - **by  IC-Alchemy**"
+        "Mudras, a gesture sequencer and looper for Eurorack. Its clock can be any source, even an oscillator - **by IC-Alchemy**."
     },
     {
       _template: "Card",
       youtubeVid: "rXl1gpWJp-g",
-      title: "ESP32 DRUM SYNTH MACHINE",
+      title: "ESP32 Drum Synth Machine",
       content:
-        "A Wavetable synthesizer with 16 sound polyphony and lowpass filter, the sequencer has 16 step/pattern editor and random generators and its based on µClock - **by Carlos Lopez**"
+        "A wavetable synthesizer with 16 voices and a low-pass filter, and a 16-step sequencer with random generators - **by Carlos Lopez**."
     },
     {
       _template: "Card",
       youtubeVid: "siliA0u4QeY?start=137",
       title: "SIPquencer",
       content:
-        "Using an old telephone to create a functional computer music system while retaining its original keypad, handset, and circuits. Main clock engine for sequencer based on µClock - **by Rolandos**"
+        "A music computer made from an old telephone, with its original keypad and handset - **by Rolandos**."
     }
   ]}
 />
 
 ## Support
 
-To install it and start coding, read the **[µClock documentation](/docs/libraries/uclock/)**.
-
-For technical questions, bug reports, or contributions, please visit the Official **[µClock GitHub Repository](https://github.com/midilab/uClock)**.
+To install it and start coding, read the **[documentation](/docs/libraries/uclock/)**. For questions, bug reports and code, go to **[GitHub](https://github.com/midilab/uClock)**.

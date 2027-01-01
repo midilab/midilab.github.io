@@ -5,7 +5,7 @@ blocks:
   - _template: "hero"
     title: "µMODULAR"
     kind: "Open hardware toolkit"
-    subtitle: "Boards, schematics and firmware to build your own controller, sequencer or instrument."
+    subtitle: "Schematics, PCBs and firmware to build your own controller, sequencer or instrument. Modules for pots, buttons, LEDs and MIDI."
     actions:
       - title: "Download Toolkit"
         href: "https://github.com/midilab/uMODULAR/archive/master.zip"
@@ -16,20 +16,18 @@ blocks:
         _template: "link"
 ---
 
-**µMODULAR** is your open-source launchpad for crafting unique electronic music gear. We provide a collection of modular hardware building blocks (schematics or ready-to-use PCBs) and streamlined firmware libraries, empowering you to design and build the exact MIDI controller, sequencer, instrument, or signal processor you envision.
-
-Focus on your creative idea, not reinventing the wheel. µMODULAR handles common hardware interfaces and simplifies complex firmware tasks.
+**µMODULAR** is a set of open hardware modules and firmware libraries. Choose the modules you need, connect them to your board, and write your firmware with our libraries.
 
 ## Firmware
 
-Spend your time on creative features, not low-level coding headaches. Our firmware libraries, built for the **Arduino platform** (with PlatformIO support), abstract away the complexities of real-time operation, concurrency, and hardware interfacing.
+Two libraries for Arduino and PlatformIO. They run on AVR, Teensy, ESP32 and XIAO M0:
 
-* **Cross-Platform:** Compatible with various microcontroller architectures (AVR, ARM).
-* **Intuitive API:** Provides safe and easy-to-use functions for handling timing (like the popular `µClock`), inputs, outputs, MIDI, and more.
+* **[µClock](/uClock):** BPM clock, with MIDI and analog sync.
+* **[µCtrl](/uCtrl):** drivers for pots, buttons, LEDs, touch, MIDI, display and storage.
 
 ## Applications
 
-µMODULAR provides the foundation for diverse DIY and commercial projects. Here are some examples built using its hardware modules or firmware libraries:
+DIY and commercial instruments with our modules or our libraries inside:
 
 <CardSection
   cards={[
@@ -39,7 +37,7 @@ Spend your time on creative features, not low-level coding headaches. Our firmwa
       youtubeVid: "7D5RpPdX0to",
       plainCover: true,
       content:
-        "Roland-inspired step sequencer (up to 16 tracks) with deep control grid. Uses µClock and µCtrl for clock, MIDI I/O, controls, & display - **by Midilab**."
+        "TB-303 and TR-808 step sequencer clone and MIDI controller, with µClock and µCtrl - **by Midilab**."
     },
     {
       _template: "Card",
@@ -54,14 +52,14 @@ Spend your time on creative features, not low-level coding headaches. Our firmwa
       youtubeVid: "2uJZTJCUkSI",
       plainCover: true,
       content:
-        "Custom live/production unit: 16-track step sequencer and advanced MIDI controller. Based on µClock and µCtrl - **by Midilab**."
+        "16-track step sequencer and MIDI controller for the stage and the studio, with µClock and µCtrl - **by Midilab**."
     },
     {
       _template: "Card",
       title: "MIDI Looper",
       youtubeVid: "7VqLjlL3LzU",
       content:
-        "Real-time MIDI looping and sequencing capabilities, built upon the reliable timing provided by the µClock firmware library - **by ymnkmusic**.",
+        "Records, loops and plays MIDI in real time - **by ymnkmusic**.",
       to: ""
     },
     {
@@ -69,7 +67,7 @@ Spend your time on creative features, not low-level coding headaches. Our firmwa
       title: "MIDI/DIN Sync Box",
       youtubeVid: "OYtPbgozCbE",
       content:
-        "A practical utility box for synchronizing MIDI and DIN Sync gear, showcasing the flexibility of the µClock library for timing tasks - **by ymnkmusic**.",
+        "Keeps MIDI and DIN Sync gear in time, as the master clock or following another one - **by ymnkmusic**.",
       to: ""
     },
     {
@@ -77,46 +75,46 @@ Spend your time on creative features, not low-level coding headaches. Our firmwa
       youtubeVid: "ATvXg2jaVuM",
       title: "Oberheim Matrix Controller",
       content:
-        "A commercial controller for Oberheim Matrix with powerfull arpergiator based on µClock - by **Alpes Machines**"
+        "A commercial controller for the Oberheim Matrix, with an arpeggiator - **by Alpes Machines**."
     },
     {
       _template: "Card",
       youtubeVid: "sI0n5H2NAZI?start=308",
       title: "Polyphonic Step Sequencer",
       content:
-        "A DIY powerfull MIDI polyphonic step sequencer with eurorack sync capabilities based on µClock - **by savt22**"
+        "A DIY polyphonic MIDI step sequencer with Eurorack sync - **by savt22**."
     },
     {
       _template: "Card",
       youtubeVid: "rXl1gpWJp-g",
-      title: "ESP32 DRUM SYNTH MACHINE",
+      title: "ESP32 Drum Synth Machine",
       content:
-        "A Wavetable synthesizer with 16 sound polyphony and lowpass filter, the sequencer has 16 step/pattern editor and random generators and its based on µClock - **by Carlos Lopez**"
+        "A wavetable synthesizer with 16 voices and a low-pass filter, and a 16-step sequencer with random generators - **by Carlos Lopez**."
     },
     {
       _template: "Card",
       youtubeVid: "siliA0u4QeY?start=137",
       title: "SIPquencer",
       content:
-        "Using an old telephone to create a functional computer music system while retaining its original keypad, handset, and circuits. Main clock engine for sequencer based on µClock - **by Rolandos**"
+        "A music computer made from an old telephone, with its original keypad and handset - **by Rolandos**."
     },
     {
       _template: "Card",
       youtubeVid: "klbXwwKKW7c?start=32",
       title: "Gesture Sequencer",
       content:
-        "Mudras is a Eurorack Gesture Sequencer Looper based on µClock. It can be clocked from any source like an Oscillator - **by  IC-Alchemy**"
+        "Mudras, a gesture sequencer and looper for Eurorack. Its clock can be any source, even an oscillator - **by IC-Alchemy**."
     }
   ]}
 />
 
 ## Hardware
 
-Build your device piece by piece. Our hardware modules are designed to work together seamlessly. All files are released under the CC-BY-SA 4.0 license in **Kicad** format, giving you full access to schematics and PCB layouts.
+All the files are in **KiCad** format, under the CC-BY-SA 4.0 license:
 
-* **Schematics:** Use individual schematic modules as starting points, combining them to create your own fully custom PCB layouts.
-* **Ready-to-Use PCBs:** Get started quickly with pre-designed, tested PCBs for common functions. Combine these modules to assemble your hardware.
+* **Schematics:** pots, buttons, LEDs and MIDI. Combine them to make your own PCB.
+* **PCBs:** tested boards for the common functions. Connect them to build your device.
 
-## Getting Started
+## Getting started
 
-Ready to start building your dream machine? Dive into the **[µMODULAR GitHub Repository](https://github.com/midilab/uMODULAR)** for all schematics, PCB files, and firmware libraries.
+The schematics, the PCB files and the libraries are on **[GitHub](https://github.com/midilab/uMODULAR)**. The **[documentation](/docs/libraries/umodular/)** shows each module and its parts.

@@ -3,19 +3,19 @@ import styles from './index.module.css';
 
 const pillars = [
   {
-    title: 'The hardware is yours',
+    title: 'Open hardware',
     description:
-      'Schematics and boards are published, in KiCad. Repair your instrument, change it, or have another one made.',
+      'Schematics and boards are published in KiCad. You can repair your instrument, change it or make another one.',
   },
   {
-    title: 'The firmware is yours',
+    title: 'Open firmware',
     description:
-      'Read it, change it, or load another one. The same code runs on many boards, so you are not tied to one chip.',
+      'Read the code, change it or load another firmware. It runs on many boards: Teensy, ESP32, Arduino and more.',
   },
   {
-    title: 'And it stays yours',
+    title: 'No account, no lock',
     description:
-      'No account, no online check, no end of support that kills it. Open licenses (MIT, GPL and CC-BY-SA) do not expire.',
+      'Everything works offline, with no registration. The licenses are open too: MIT, GPL and CC-BY-SA.',
   },
 ];
 
@@ -24,10 +24,10 @@ export default function PhilosophySection() {
     <section id="philosophy" className={`${styles.section} anchor-offset`}>
       <div className={styles.container}>
         <div className={styles.header}>
-          <h2 className={styles.heading}>Open from the copper to the code</h2>
+          <h2 className={styles.heading}>Everything is open source</h2>
           <p className={styles.desc}>
-            A live set depends on gear that you can trust for years. With ours, nothing
-            is locked: not the board, not the code, not the files.
+            We publish the schematics, the boards and the code of what we make, so you can
+            use it, repair it and change it for as long as you want.
           </p>
         </div>
 

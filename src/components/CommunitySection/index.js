@@ -9,11 +9,11 @@ export default function CommunitySection() {
     <section id="community" className={`${styles.section} anchor-offset`}>
       <div className={styles.container}>
         <h2 className={styles.heading}>
-          Play it, build it, change it with us
+          Join the community
         </h2>
         <p className={styles.desc}>
-          Show your build or your set, get help with the first solder, or send
-          code. Musicians and makers meet on our Discord.
+          Show your build or your music, get help, and talk with other musicians and
+          makers on Discord. The code is on GitHub.
         </p>
         <div className={styles.ctas}>
           <Link
