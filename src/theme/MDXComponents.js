@@ -14,6 +14,11 @@ import { Features } from "../components/Features";
 
 export default {
   ...MDXComponents,
+  table: (props) => (
+    <div className="table-scroll">
+      <table {...props} />
+    </div>
+  ),
   Details: Details,
   CodeBlock: CodeBlock,
   Tabs: Tabs,

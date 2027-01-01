@@ -16,7 +16,7 @@
 
 .hero p {
   max-width: 36rem;
-  text-wrap: balance;
+  text-wrap: pretty;
   margin: 1.5rem 0 0;
   font-size: 1.1875rem;
   line-height: 1.6;
@@ -30,9 +30,19 @@
   margin: 2rem 0 3.5rem;
 }
 
+@media (max-width: 639px) {
+  .ctas > * {
+    flex: 1 1 auto;
+  }
+}
+
 @media (min-width: 700px) {
   .hero {
     padding: 6rem 1.5rem 4rem;
+  }
+
+  .hero p {
+    text-wrap: balance;
   }
 
   .ctas {

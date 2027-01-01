@@ -85,6 +85,24 @@
   transform: translateX(0.25rem);
 }
 
+@media (max-width: 639px) {
+  .product {
+    gap: 2rem;
+    padding: 4rem 1rem;
+  }
+
+  .product :global(.button) {
+    width: 100%;
+  }
+}
+
+@media (min-width: 640px) {
+  .product,
+  .builders {
+    padding: 5rem 1.5rem;
+  }
+}
+
 @media (min-width: 860px) {
   .product {
     grid-template-columns: 5fr 7fr;
